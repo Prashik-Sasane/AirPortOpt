@@ -1,0 +1,1393 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    @apply bg-[#020917] text-gray-100 font-sans;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-600 rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-500;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply bg-[#040e22] border border-slate-800/80 rounded-lg;
+  }
+
+  .panel-header {
+    @apply px-4 py-3 border-b border-slate-800/80 flex items-center justify-between;
+  }
+
+  .btn-primary {
+    @apply bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1.5 rounded text-sm font-medium transition-colors;
+  }
+
+  .btn-ghost {
+    @apply hover:bg-slate-800 text-gray-400 hover:text-gray-200 px-3 py-1.5 rounded text-sm transition-colors;
+  }
+
+  .stat-card {
+    @apply panel p-4 flex flex-col gap-1;
+  }
+
+  .runway-badge-available {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-green-900/40 text-green-400 border border-green-800/50;
+  }
+
+  .runway-badge-occupied {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-yellow-900/40 text-yellow-400 border border-yellow-800/50;
+  }
+
+  .runway-badge-closed {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-red-900/40 text-red-400 border border-red-800/50;
+  }
+
+  .runway-badge-maintenance {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-orange-900/40 text-orange-400 border border-orange-800/50;
+  }
+
+  .table-row-hover {
+    @apply hover:bg-slate-800/40 cursor-pointer transition-colors;
+  }
+
+  .input-field {
+    @apply bg-[#0a1930] border border-slate-700/80 rounded px-3 py-2 text-sm text-gray-200 
+           placeholder-gray-500 focus:outline-none focus:border-cyan-600/70 focus:ring-1 focus:ring-cyan-600/30 transition-colors;
+  }
+
+  .select-field {
+    @apply bg-[#0a1930] border border-slate-700/80 rounded px-3 py-2 text-sm text-gray-200 
+           focus:outline-none focus:border-cyan-600/70 transition-colors;
+  }
+
+  .demo-badge {
+    @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono
+           bg-amber-900/30 text-amber-400 border border-amber-700/40;
+  }
+
+  .live-badge {
+    @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-mono
+           bg-green-900/30 text-green-400 border border-green-700/40;
+  }
+}
+
+@layer utilities {
+  .text-aviation-cyan { color: #00d4ff; }
+  .text-aviation-green { color: #00ff87; }
+  .text-aviation-amber { color: #ffb347; }
+  .text-aviation-red { color: #ff4757; }
+  .border-aviation-cyan { border-color: #00d4ff; }
+  .bg-navy-950 { background-color: #020917; }
+  .bg-navy-900 { background-color: #040e22; }
+  .bg-navy-800 { background-color: #0a1930; }
+
+  .glow-cyan {
+    text-shadow: 0 0 8px rgba(0, 212, 255, 0.6);
+  }
+
+  .glow-green {
+    text-shadow: 0 0 8px rgba(0, 255, 135, 0.6);
+  }
+}
+
+/* Operations dashboard shell */
+.app-sidebar {
+  width: 256px;
+  min-width: 256px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: #e7eefb;
+  background: linear-gradient(180deg, #06132a 0%, #07152e 62%, #061329 100%);
+  border-right: 1px solid rgba(57, 83, 127, .3);
+  transition: width .22s ease, min-width .22s ease;
+  z-index: 20;
+}
+.app-sidebar.is-collapsed { width: 68px; min-width: 68px; }
+.sidebar-brand { height: 91px; flex: 0 0 91px; display: flex; align-items: center; gap: 12px; padding: 14px 19px; color: inherit; text-decoration: none; border-bottom: 1px solid rgba(57, 83, 127, .22); }
+.brand-mark { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(145deg, #1785ff, #2448dd); color: white; box-shadow: 0 6px 22px rgba(25, 101, 255, .23); }
+.brand-copy { min-width: 0; display: flex; flex-direction: column; }
+.brand-copy strong { color: #fff; font-size: 19px; letter-spacing: -.35px; line-height: 1.2; }
+.brand-copy small { margin-top: 3px; color: #aebbd1; font-size: 10px; line-height: 1.3; }
+.is-collapsed .sidebar-brand { justify-content: center; padding: 12px 8px; }
+.is-collapsed .brand-mark { width: 42px; height: 42px; flex-basis: 42px; }
+.sidebar-navigation { flex: 1; overflow-y: auto; padding: 16px 10px; }
+.sidebar-link { height: 47px; display: flex; align-items: center; gap: 15px; margin: 2px 0; padding: 0 15px; color: #d1d9e9; border: 1px solid transparent; border-radius: 10px; text-decoration: none; font-size: 12px; font-weight: 550; white-space: nowrap; transition: background .16s ease, color .16s ease; }
+.sidebar-link svg { flex: 0 0 21px; color: #d8e3f6; }
+.sidebar-link:hover { color: #fff; background: rgba(53, 83, 139, .25); }
+.sidebar-link.active { color: white; background: linear-gradient(110deg, #5545f2 0%, #4827c3 100%); box-shadow: 0 7px 20px rgba(75, 57, 227, .22); }
+.sidebar-link.active svg { color: white; }
+.is-collapsed .sidebar-navigation { padding-inline: 9px; }
+.is-collapsed .sidebar-link { justify-content: center; padding: 0; }
+.is-collapsed .sidebar-link span { display: none; }
+.sidebar-status-card { display: flex; gap: 10px; align-items: center; margin: 8px 12px 12px; padding: 12px 11px; border: 1px solid rgba(64, 91, 139, .26); border-radius: 10px; background: rgba(15, 33, 63, .54); }
+.sidebar-status-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; }
+.sidebar-status-icon.live { color: #37ec9a; background: rgba(5, 183, 108, .14); }
+.sidebar-status-icon.demo { color: #ffc35a; background: rgba(228, 158, 32, .14); }
+.sidebar-status-card strong, .sidebar-status-card small { display: block; }
+.sidebar-status-card strong { color: #e8f0fc; font-size: 10px; }
+.sidebar-status-card small { margin-top: 3px; color: #7f91ad; font-size: 9px; }
+.sidebar-collapse { height: 39px; display: flex; align-items: center; justify-content: center; gap: 8px; color: #8595b0; background: transparent; border: 0; border-top: 1px solid rgba(57, 83, 127, .25); cursor: pointer; font-size: 10px; }
+.sidebar-collapse:hover { color: #fff; background: rgba(32, 55, 94, .3); }
+
+.app-topbar { min-height: 68px; height: 68px; display: flex; align-items: center; gap: 13px; padding: 0 19px; color: #eef4ff; background: #061126; border-bottom: 1px solid rgba(59, 82, 124, .34); flex-shrink: 0; }
+.topbar-title-block { display: none; align-items: center; gap: 10px; min-width: 184px; }
+.topbar-title-block h1 { margin: 0; color: #f6f8ff; font-size: 14px; font-weight: 700; }
+.topbar-title-block p { margin: 3px 0 0; color: #7f90ad; font-size: 9px; }
+.topbar-live-indicator { width: 8px; height: 8px; border-radius: 50%; background: #26d985; box-shadow: 0 0 12px rgba(38, 217, 133, .55); }
+.airport-top-select { height: 43px; width: min(410px, 34vw); min-width: 230px; display: flex; align-items: center; gap: 10px; padding: 0 11px; text-align: left; color: #eef4ff; background: #0b1b37; border: 1px solid #284573; border-radius: 10px; cursor: pointer; }
+.airport-top-select:hover { border-color: #4c79b5; background: #102448; }
+.airport-flag { width: 28px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: #152d50; font-size: 17px; }
+.airport-top-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.airport-top-copy strong { overflow: hidden; color: #f5f7fb; font-size: 11px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.airport-top-copy small { overflow: hidden; color: #7f91ad; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.airport-top-select > svg { color: #9dafca; flex-shrink: 0; }
+.topbar-spacer { flex: 1; }
+.topbar-date { height: 40px; display: flex; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid #29436b; border-radius: 9px; color: #d7e0f0; font-size: 11px; white-space: nowrap; }
+.topbar-date svg { color: #aebbd1; }
+.operations-badge { height: 39px; display: flex; align-items: center; gap: 8px; padding: 0 13px; border-radius: 9px; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.operations-badge > span { width: 9px; height: 9px; border-radius: 50%; }
+.operations-badge.is-live { color: #baf8d6; background: rgba(2, 122, 72, .25); border: 1px solid rgba(29, 191, 117, .3); }
+.operations-badge.is-live > span { background: #19df81; box-shadow: 0 0 9px #19df81; }
+.operations-badge.is-demo { color: #ffdfa0; background: rgba(151, 101, 13, .18); border: 1px solid rgba(202, 149, 42, .28); }
+.operations-badge.is-demo > span { background: #f5b83d; box-shadow: 0 0 8px rgba(245, 184, 61, .6); }
+.topbar-icon-button { width: 38px; height: 38px; position: relative; display: grid; place-items: center; color: #d7e2f2; background: transparent; border: 0; border-left: 1px solid rgba(71, 94, 132, .3); cursor: pointer; }
+.topbar-icon-button:hover { color: #fff; }
+.topbar-icon-button i { position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border: 1px solid #061126; border-radius: 50%; background: #f34e5b; }
+.topbar-user { display: flex; align-items: center; gap: 7px; padding: 3px 0; color: #f0f3f9; background: transparent; border: 0; cursor: pointer; font-size: 11px; }
+.topbar-user > span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #d9e6fb; background: #142746; border: 1px solid rgba(106, 132, 175, .34); }
+.topbar-user strong { font-weight: 650; }
+.topbar-settings { display: none; }
+
+.dashboard-content { min-height: 0; display: flex; flex-direction: column; gap: 11px; padding: 11px 13px 9px; }
+.dashboard-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.dashboard-stat { min-width: 0; height: 78px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid rgba(56, 79, 119, .45); border-radius: 13px; background: linear-gradient(145deg, rgba(12, 28, 56, .98), rgba(7, 18, 38, .97)); box-shadow: 0 8px 20px rgba(0, 0, 0, .11); }
+.stat-icon { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: 11px; }
+.stat-icon-blue { color: #54caff; background: rgba(16, 130, 232, .2); }
+.stat-icon-green { color: #24e397; background: rgba(4, 177, 112, .19); }
+.stat-icon-amber { color: #ffca4b; background: rgba(209, 143, 12, .2); }
+.stat-icon-rose { color: #ff5a75; background: rgba(224, 52, 85, .2); }
+.stat-icon-teal { color: #16e4c0; background: rgba(2, 161, 151, .18); }
+.stat-icon-purple { color: #c66aff; background: rgba(143, 57, 209, .2); }
+.stat-label { overflow: hidden; color: #d0daea; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.stat-value { margin-top: 4px; color: #f4f7fd; font-size: 22px; font-weight: 750; line-height: 1; letter-spacing: -.5px; }
+.stat-detail { margin-top: 3px; color: #8090aa; font-size: 8px; }
+.dashboard-flight-focus { height: min(46vh, 490px); min-height: 350px; display: grid; grid-template-columns: minmax(0, 1fr) 294px; gap: 10px; }
+.airport-view-panel, .flight-detail-slot { min-width: 0; overflow: hidden; border: 1px solid rgba(62, 91, 139, .54); border-radius: 15px; background: #07152a; box-shadow: 0 10px 26px rgba(0, 0, 0, .17); }
+.flight-detail-slot { padding: 0; }
+.flight-detail-card { height: 100%; display: flex; flex-direction: column; color: #edf4ff; background: linear-gradient(180deg, #081a34, #061329); }
+.flight-detail-head { min-height: 51px; display: flex; align-items: center; justify-content: space-between; padding: 8px 13px; border-bottom: 1px solid rgba(61, 88, 132, .35); }
+.flight-detail-kicker { color: #92a5c1; font-size: 9px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.flight-detail-head h2 { margin: 3px 0 0; color: #fff; font-size: 16px; font-weight: 750; }
+.flight-detail-head button { width: 28px; height: 28px; display: grid; place-items: center; color: #a7b6ce; background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.flight-detail-head button:hover { color: #fff; background: rgba(74, 97, 139, .28); }
+.flight-detail-body { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.flight-airline-heading { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.flight-airline-logo { width: 42px; height: 42px; display: grid; place-items: center; flex: 0 0 42px; border: 1px solid; border-radius: 10px; overflow: hidden; font-size: 11px; font-weight: 800; }
+.flight-airline-logo img { width: 34px; height: 34px; object-fit: contain; }
+.flight-airline-heading > div:nth-child(2) { flex: 1; min-width: 0; }
+.flight-airline-heading strong, .flight-airline-heading small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flight-airline-heading strong { color: #f3f7ff; font-size: 11px; }
+.flight-airline-heading small { margin-top: 4px; color: #95a7c0; font-size: 9px; }
+.flight-detail-status { padding: 4px 7px; border-radius: 6px; color: #aaf4cd; background: rgba(14, 156, 91, .2); font-size: 8px; font-weight: 700; text-transform: uppercase; }
+.flight-detail-status.departure { color: #bfe9ff; background: rgba(32, 136, 206, .2); }
+.flight-route-box { display: flex; align-items: center; justify-content: space-between; padding: 11px 10px; border: 1px solid rgba(64, 91, 133, .34); border-radius: 9px; background: rgba(15, 34, 65, .55); }
+.flight-route-box > div { display: flex; flex-direction: column; gap: 3px; }
+.flight-route-box > div strong { color: #f7f9ff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; }
+.flight-route-box > div small { color: #94a5be; font-size: 9px; }
+.flight-route-box .route-destination { text-align: right; }
+.route-direction { width: 70px; display: flex; align-items: center; gap: 5px; color: #58c9ff; }
+.route-direction i { height: 1px; flex: 1; display: block; background: linear-gradient(90deg, #479fe7, #426184); }
+.flight-detail-list { display: flex; flex-direction: column; }
+.flight-detail-line { min-height: 31px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid rgba(57, 82, 122, .26); }
+.detail-line-icon { width: 16px; display: grid; place-items: center; color: #8096b4; }
+.detail-line-label { flex: 1; color: #9aabc3; font-size: 9px; }
+.flight-detail-line > strong { color: #e5edf9; font-size: 9px; font-weight: 600; text-align: right; }
+.flight-detail-line.warning > strong { color: #ffbb61; }
+.flight-status { display: inline-flex; align-items: center; padding: 3px 6px; border-radius: 5px; font-size: 8px; text-transform: capitalize; white-space: nowrap; }
+.flight-detail-foot { display: flex; align-items: center; gap: 7px; margin-top: auto; padding-top: 3px; color: #7587a2; font-size: 8px; }
+.flight-detail-empty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 28px; color: #7890b2; text-align: center; }
+.flight-detail-empty strong { color: #e7eefb; font-size: 13px; }
+.flight-detail-empty span { max-width: 195px; color: #8798b1; font-size: 10px; line-height: 1.5; }
+
+.dashboard-bottom { min-height: 255px; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(255px, .95fr) minmax(285px, 1.2fr); gap: 10px; }
+.dashboard-panel { min-width: 0; overflow: hidden; border: 1px solid rgba(56, 79, 119, .45); border-radius: 13px; background: linear-gradient(145deg, rgba(9, 23, 47, .98), rgba(6, 17, 36, .98)); box-shadow: 0 8px 22px rgba(0, 0, 0, .13); }
+.dashboard-panel-heading { min-height: 53px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px 7px; }
+.dashboard-panel-heading h2 { margin: 0; color: #eef4ff; font-size: 13px; font-weight: 700; }
+.dashboard-panel-heading p { margin: 4px 0 0; color: #788ba8; font-size: 9px; }
+.flight-tabs { display: flex; align-items: center; gap: 4px; }
+.flight-tab { padding: 6px 9px; color: #b8c5d9; background: #0d1c36; border: 1px solid rgba(65, 90, 133, .34); border-radius: 7px; cursor: pointer; font-size: 8px; white-space: nowrap; }
+.flight-tab:hover { color: #fff; border-color: #4e6ea1; }
+.flight-tab.active { color: #fff; background: linear-gradient(110deg, #6648ea, #5228c4); border-color: transparent; }
+.flight-table-wrap { max-height: 194px; overflow: auto; margin: 0 8px 8px; border: 1px solid rgba(54, 78, 117, .28); border-radius: 8px; }
+.flight-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.flight-table thead { position: sticky; top: 0; z-index: 1; background: #102341; }
+.flight-table th { padding: 8px 7px; color: #9cacc3; font-size: 8px; font-weight: 600; text-align: left; }
+.flight-table td { padding: 7px; color: #cad5e7; border-top: 1px solid rgba(50, 73, 112, .25); font-size: 8px; }
+.flight-table tbody tr { cursor: pointer; transition: background .12s ease; }
+.flight-table tbody tr:hover, .flight-table tbody tr.selected-flight-row { background: rgba(35, 93, 154, .19); }
+.flight-number { padding: 0; color: #f1f6ff; background: transparent; border: 0; cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; font-weight: 700; }
+.airline-cell { display: flex; align-items: center; gap: 5px; }
+.airline-chip { width: 38px; height: 24px; display: inline-grid; place-items: center; overflow: hidden; border: 1px solid #ffffff22; border-radius: 5px; background: #fff; }
+.airline-chip img { width: 33px; height: 20px; object-fit: contain; }
+.airline-chip span { font-size: 8px; font-weight: 800; }
+.route-cell { display: flex; align-items: center; gap: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.route-cell span { color: #5a9edc; }
+.movement-type { color: #7bc8ff; text-transform: capitalize; }
+.movement-arrival { color: #7ce5b4; }
+.empty-table { padding: 25px; color: #8798b1; font-size: 11px; text-align: center; }
+.small-live-dot { display: inline-flex; align-items: center; gap: 5px; color: #4be19b; font-size: 9px; white-space: nowrap; }
+.small-live-dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #23d887; }
+.runway-list { display: flex; flex-direction: column; gap: 7px; max-height: 205px; overflow: auto; padding: 0 10px 10px; }
+.runway-row { display: flex; gap: 9px; padding: 9px; border: 1px solid rgba(56, 80, 121, .3); border-radius: 9px; background: rgba(15, 34, 64, .5); }
+.runway-mark { width: 43px; height: 43px; flex: 0 0 43px; display: grid; place-items: center; color: #baf6de; background: #064b40; border-radius: 8px; font-size: 16px; font-weight: 800; }
+.runway-mark-1 { color: #d2e9ff; background: #10386b; }
+.runway-info { min-width: 0; flex: 1; }
+.runway-main { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.runway-main strong { color: #f2f5fb; font-size: 11px; }
+.runway-status { padding: 3px 6px; border-radius: 5px; color: #a5f1cc; background: rgba(4, 158, 89, .22); font-size: 7px; text-transform: capitalize; }
+.runway-status-occupied { color: #ffe19a; background: rgba(192, 132, 20, .2); }
+.runway-status-closed { color: #ffb6c0; background: rgba(191, 47, 67, .2); }
+.runway-status-maintenance { color: #ffd1a0; background: rgba(193, 99, 28, .2); }
+.runway-meta { margin-top: 4px; color: #8c9eb8; font-size: 8px; }
+.runway-meta span { padding: 0 4px; color: #566b8a; }
+.runway-current { overflow: hidden; margin-top: 5px; padding: 4px 6px; color: #91a3bf; background: #0b1b35; border-radius: 5px; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.runway-current b { color: #cfe5ff; font-weight: 650; }
+.runway-progress { height: 3px; overflow: hidden; margin-top: 6px; border-radius: 3px; background: #162945; }
+.runway-progress span { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, #18c695, #27d9ef); }
+.activity-chart { height: 195px; padding: 0 6px 6px; }
+.dashboard-footnote { display: flex; align-items: center; gap: 7px; color: #647792; font-size: 8px; }
+.demo-pill { display: inline-flex; align-items: center; padding: 2px 5px; color: #ffc85c; border: 1px solid rgba(202, 149, 42, .28); border-radius: 4px; background: rgba(151, 101, 13, .16); font-size: 7px; font-weight: 750; letter-spacing: .08em; }
+
+@media (max-width: 1350px) {
+  .app-topbar { gap: 9px; padding-inline: 12px; }
+  .topbar-title-block { min-width: 135px; }
+  .airport-top-select { width: min(320px, 29vw); }
+  .dashboard-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dashboard-flight-focus { height: 410px; grid-template-columns: minmax(0, 1fr) 270px; }
+  .dashboard-bottom { grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr); }
+  .activity-panel { grid-column: span 2; }
+  .activity-chart { height: 220px; }
+}
+@media (max-width: 950px) {
+  .app-sidebar { width: 68px; min-width: 68px; }
+  .app-sidebar .sidebar-brand { justify-content: center; padding-inline: 8px; }
+  .app-sidebar .brand-copy, .app-sidebar .sidebar-link span, .app-sidebar .sidebar-status-card, .app-sidebar .sidebar-collapse span { display: none; }
+  .sidebar-navigation { padding-inline: 8px; }
+  .sidebar-link { justify-content: center; padding-inline: 0; }
+  .topbar-title-block { display: none; }
+  .topbar-settings { display: grid; }
+  .dashboard-flight-focus { height: auto; grid-template-columns: minmax(0, 1fr); }
+  .airport-view-panel { height: 430px; }
+  .flight-detail-slot { min-height: 330px; }
+  .dashboard-bottom { grid-template-columns: minmax(0, 1fr); }
+  .activity-panel { grid-column: auto; }
+}
+@media (max-width: 650px) {
+  .app-topbar { min-height: 60px; height: 60px; gap: 7px; padding-inline: 8px; }
+  .airport-top-select { min-width: 0; width: auto; flex: 1; height: 40px; }
+  .topbar-date { display: none; }
+  .operations-badge { padding-inline: 8px; font-size: 9px; }
+  .topbar-user strong, .topbar-user > svg { display: none; }
+  .topbar-icon-button { width: 30px; }
+  .dashboard-content { gap: 9px; padding: 9px; }
+  .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .dashboard-stat { height: 70px; gap: 8px; padding: 8px; }
+  .stat-icon { width: 39px; height: 39px; flex-basis: 39px; }
+  .stat-value { font-size: 19px; }
+  .flight-tabs { gap: 2px; }
+  .flight-tab { padding-inline: 5px; font-size: 7px; }
+  .dashboard-panel-heading { align-items: flex-start; flex-direction: column; }
+  .flight-table-wrap { max-height: 245px; overflow-x: auto; }
+  .airport-view-panel { height: 360px; }
+}
+
+.topbar-live-indicator.demo { background: #f5b83d; box-shadow: 0 0 9px rgba(245, 184, 61, .6); }
+
+/* Flight Management page */
+.flight-management-page { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 12px; overflow: auto; padding: 14px 15px 16px; color: #eaf1fc; background: #050d1d; }
+.flight-page-title { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.flight-page-title h1 { margin: 0; color: #f4f7ff; font-size: 21px; font-weight: 750; line-height: 1.2; letter-spacing: -.35px; }
+.flight-page-title p { margin: 4px 0 0; color: #8e9fba; font-size: 11px; }
+.flight-page-actions { display: flex; align-items: center; gap: 8px; }
+.flight-action { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid #29436b; border-radius: 9px; color: #dce7fa; background: #0a1931; cursor: pointer; font: 600 11px Inter, system-ui, sans-serif; white-space: nowrap; transition: .15s ease; }
+.flight-action:hover { border-color: #5277b2; background: #102448; }
+.flight-action.primary { color: #fff; border-color: #6944ed; background: linear-gradient(110deg, #7045f5, #5122cc); box-shadow: 0 5px 15px #4c28c333; }
+.flight-action.primary:hover { background: linear-gradient(110deg, #805bf7, #6338df); }
+.flight-management-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
+.flight-management-stat { min-width: 0; min-height: 76px; display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid rgba(56, 79, 119, .48); border-radius: 12px; background: linear-gradient(145deg, #0b1b37, #07142b); box-shadow: 0 7px 18px #0002; }
+.flight-stat-icon { width: 43px; height: 43px; flex: 0 0 43px; display: grid; place-items: center; border-radius: 10px; }
+.flight-stat-icon.blue { color: #48c6ff; background: #0879c533; }
+.flight-stat-icon.green { color: #20e295; background: #00a86a33; }
+.flight-stat-icon.amber { color: #ffc342; background: #d18f0c33; }
+.flight-stat-icon.rose { color: #ff5a75; background: #df345533; }
+.flight-stat-icon.purple { color: #cb75ff; background: #873cc933; }
+.flight-stat-icon.teal { color: #19e1c1; background: #02a1972e; }
+.flight-stat-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.flight-stat-copy span { overflow: hidden; color: #bdc9dc; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.flight-stat-copy strong { color: #f4f7ff; font-size: 19px; font-weight: 750; line-height: 1; }
+.flight-stat-copy small { overflow: hidden; color: #788ba8; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.flight-management-grid { min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 302px; gap: 11px; }
+.flight-table-card, .flight-detail-card-management { min-width: 0; min-height: 0; overflow: hidden; border: 1px solid rgba(56, 79, 119, .48); border-radius: 13px; background: linear-gradient(145deg, #081831, #061329); box-shadow: 0 8px 22px #0002; }
+.flight-table-card { display: flex; flex-direction: column; }
+.flight-filter-bar { display: flex; align-items: center; gap: 7px; padding: 9px; border-bottom: 1px solid rgba(56, 79, 119, .35); }
+.flight-filter-bar select, .flight-search, .flight-date-filter, .flight-reset { min-width: 0; height: 36px; display: flex; align-items: center; gap: 7px; padding: 0 9px; color: #d4e0f2; background: #0b1b35; border: 1px solid #29436b; border-radius: 8px; font: 500 10px Inter, system-ui, sans-serif; }
+.flight-filter-bar select { flex: 0 1 125px; cursor: pointer; }
+.flight-filter-bar select option { color: #eaf1fc; background: #0b1b35; }
+.flight-search { flex: 1 1 220px; color: #8ea2bf; }
+.flight-search input { width: 100%; min-width: 0; padding: 0; outline: 0; border: 0; color: #eaf1fc; background: transparent; font: inherit; }
+.flight-search input::placeholder { color: #768aa7; }
+.flight-date-filter { flex: 0 0 137px; color: #91a5c1; }
+.flight-date-filter input { width: 100%; min-width: 0; color: #cbd7e9; color-scheme: dark; border: 0; outline: 0; background: transparent; font: 9px Inter, system-ui, sans-serif; }
+.flight-reset { flex: 0 0 auto; cursor: pointer; }
+.flight-reset:hover { color: #fff; border-color: #5478b0; }
+.flight-table-scroll { min-height: 0; flex: 1; overflow: auto; }
+.management-flight-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+.management-flight-table thead { position: sticky; top: 0; z-index: 2; background: #102341; }
+.management-flight-table th { height: 38px; padding: 0 8px; color: #aebdd2; border-bottom: 1px solid #263d60; font-size: 9px; font-weight: 650; }
+.management-flight-table th[onclick] { cursor: pointer; }
+.management-flight-table th svg { vertical-align: -2px; color: #7792b7; }
+.management-flight-table td { height: 42px; padding: 5px 8px; color: #d2dced; border-bottom: 1px solid rgba(54, 78, 117, .28); font-size: 9px; }
+.management-flight-table tbody tr { cursor: pointer; transition: background .12s ease; }
+.management-flight-table tbody tr:hover { background: rgba(30, 77, 132, .19); }
+.management-flight-table tbody tr.is-selected { background: rgba(33, 100, 177, .24); box-shadow: inset 0 0 0 1px #3677c8; }
+.management-flight-table .check-column { width: 34px; padding-left: 10px; padding-right: 2px; }
+.management-flight-table input[type=checkbox] { width: 14px; height: 14px; accent-color: #5565f5; vertical-align: middle; cursor: pointer; }
+.management-flight-number { color: #edf4ff; font-size: 10px; font-weight: 750; }
+.management-airline { display: inline-flex; align-items: center; gap: 6px; color: #d4dfef; }
+.management-airline-logo { width: 29px; height: 24px; display: inline-grid; place-items: center; flex: 0 0 29px; overflow: hidden; border: 1px solid #ffffff20; border-radius: 5px; background: #fff; }
+.management-airline-logo img { width: 26px; height: 20px; object-fit: contain; }
+.management-route { display: inline-flex; align-items: center; gap: 5px; color: #e3ebf8; font-family: ui-monospace, Consolas, monospace; }
+.management-route i { color: #60baff; font-style: normal; }
+.aircraft-type-cell, .flight-time-cell, .runway-cell { color: #c2cee0 !important; }
+.estimated-time { color: #edf3fc !important; }
+.management-operation, .management-status { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 4px 7px; border-radius: 99px; font-size: 8px; font-weight: 650; text-transform: capitalize; }
+.management-operation.arrival { color: #a4f0c8; background: #0b7c4d55; }
+.management-operation.departure { color: #c3eaff; background: #126bb755; }
+.management-status { color: #dcecff; background: #176fc5; }
+.management-status.green { color: #c2ffdc; background: #078348; }
+.management-status.red { color: #ffe1e5; background: #a52235; }
+.management-status.yellow { color: #ffebba; background: #91620e; }
+.management-status.blue { color: #e0edff; background: #185bc1; }
+.flight-row-actions { display: flex; align-items: center; gap: 2px; }
+.flight-row-actions button { width: 23px; height: 25px; display: grid; place-items: center; color: #aabbd3; background: transparent; border: 0; border-radius: 5px; cursor: pointer; }
+.flight-row-actions button:hover { color: #fff; background: #263e63; }
+.flight-empty-state { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #7890b2; font-size: 10px; }
+.flight-empty-state strong { color: #dfe9f8; font-size: 13px; }
+.flight-table-footer { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 12px; color: #9aabc2; border-top: 1px solid rgba(56, 79, 119, .35); font-size: 9px; }
+.flight-pagination { display: flex; align-items: center; gap: 4px; }
+.flight-pagination button, .flight-page-size select { height: 29px; min-width: 29px; display: inline-grid; place-items: center; padding: 0 8px; color: #c3d0e4; background: #0d1e39; border: 1px solid #263e62; border-radius: 6px; cursor: pointer; font-size: 9px; }
+.flight-pagination button.active { color: #fff; background: #1855a0; border-color: #2876cc; }
+.flight-page-size { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.flight-page-size select { cursor: pointer; }
+.flight-detail-card-management { display: flex; flex-direction: column; }
+.flight-detail-management-head { min-height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; color: #f0f5ff; border-bottom: 1px solid rgba(56, 79, 119, .38); font-size: 13px; font-weight: 700; }
+.flight-detail-management-head button { display: grid; place-items: center; width: 26px; height: 26px; color: #a8b8d0; background: transparent; border: 0; border-radius: 5px; cursor: pointer; }
+.flight-detail-management-head button:hover { color: white; background: #263e63; }
+.flight-management-detail-body { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 9px; overflow: auto; padding: 10px; }
+.flight-management-airline { min-width: 0; display: flex; align-items: center; gap: 9px; }
+.flight-management-airline-logo { width: 46px; height: 42px; flex: 0 0 46px; display: grid; place-items: center; overflow: hidden; border: 1px solid #263e62; border-radius: 8px; background: white; }
+.flight-management-airline-logo img { width: 40px; height: 35px; object-fit: contain; }
+.flight-management-airline-copy { min-width: 0; flex: 1; }
+.flight-management-airline-copy strong, .flight-management-airline-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flight-management-airline-copy strong { color: #f3f6fd; font-size: 14px; }
+.flight-management-airline-copy small { margin-top: 3px; color: #9baec9; font-size: 9px; }
+.flight-management-preview { height: 112px; flex: 0 0 112px; overflow: hidden; border: 1px solid #2b4c79; border-radius: 9px; background: radial-gradient(ellipse at 50% 100%, #22578d, #081a35 72%); }
+.flight-management-preview canvas { display: block; }
+.flight-management-route { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px; border-bottom: 1px solid #213755; }
+.flight-management-route div { display: flex; flex-direction: column; gap: 2px; }
+.flight-management-route strong { color: #f6f8fc; font-family: ui-monospace, Consolas, monospace; font-size: 17px; }
+.flight-management-route small { color: #9caec6; font-size: 9px; }
+.flight-management-route .route-dash { color: #58baff; font-size: 16px; }
+.management-detail-list { display: flex; flex-direction: column; }
+.management-detail-line { min-height: 30px; display: grid; grid-template-columns: 17px minmax(0, 1fr) auto; align-items: center; gap: 6px; border-bottom: 1px solid rgba(57, 82, 122, .28); }
+.management-detail-line > span { display: grid; place-items: center; color: #8ea4c3; }
+.management-detail-line label { color: #9aabc3; font-size: 9px; }
+.management-detail-line strong { color: #e7eef9; font-size: 9px; font-weight: 600; text-align: right; }
+.management-flight-status { display: inline-flex; padding: 4px 8px; border-radius: 99px; color: #dcecff; background: #185bc1; font-size: 8px; text-transform: capitalize; }
+.management-flight-progress { margin-top: auto; padding: 9px; border: 1px solid rgba(56, 79, 119, .38); border-radius: 9px; background: #091a33; }
+.management-flight-progress h3 { margin: 0 0 10px; color: #e8f0fd; font-size: 11px; }
+.management-progress-track { height: 4px; position: relative; margin: 0 9px 7px; border-radius: 5px; background: #34445e; }
+.management-progress-track span { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, #12cf87, #27b9ff); }
+.management-progress-steps { display: flex; justify-content: space-between; color: #9cacc2; font-size: 7px; }
+.management-progress-steps span.active { color: #6ed3ff; font-weight: 700; }
+.management-detail-empty { flex: 1; display: grid; place-items: center; padding: 20px; color: #8498b5; font-size: 11px; text-align: center; }
+.flight-management-detail { min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(56, 79, 119, .48); border-radius: 13px; background: linear-gradient(145deg, #081831, #061329); box-shadow: 0 8px 22px #0002; }
+.flight-detail-panel-heading { min-height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; color: #f0f5ff; border-bottom: 1px solid rgba(56, 79, 119, .38); font-size: 13px; font-weight: 700; }
+.flight-detail-panel-heading > div { display: flex; flex-direction: column; gap: 2px; }
+.flight-detail-panel-heading small { color: #8498b5; font-size: 8px; font-weight: 500; }
+.flight-detail-panel-heading button { display: grid; place-items: center; width: 26px; height: 26px; color: #a8b8d0; background: transparent; border: 0; border-radius: 5px; cursor: pointer; }
+.flight-detail-panel-heading button:hover { color: #fff; background: #263e63; }
+.flight-detail-scroll { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; overflow: auto; padding: 9px; }
+.management-detail-airline { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.management-detail-logo { width: 42px; height: 40px; flex: 0 0 42px; display: grid; place-items: center; overflow: hidden; border: 1px solid #263e62; border-radius: 8px; background: white; }
+.management-detail-logo img { width: 36px; height: 34px; object-fit: contain; }
+.management-detail-airline > div { min-width: 0; flex: 1; }
+.management-detail-airline > div strong, .management-detail-airline > div small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.management-detail-airline > div strong { color: #f3f6fd; font-size: 14px; }
+.management-detail-airline > div small { margin-top: 3px; color: #9baec9; font-size: 8px; }
+.management-operation-pill { flex: 0 0 auto; padding: 4px 7px; border-radius: 99px; color: #c3eaff; background: #126bb755; font-size: 8px; font-weight: 650; text-transform: capitalize; }
+.management-operation-pill.arrival { color: #a4f0c8; background: #0b7c4d55; }
+.flight-preview { height: 112px; flex: 0 0 112px; overflow: hidden; border: 1px solid #2b4c79; border-radius: 9px; background: radial-gradient(ellipse at 50% 100%, #22578d, #081a35 72%); }
+.flight-preview canvas { display: block; }
+.flight-preview-loading { height: 100%; display: grid; place-items: center; color: #9aabc2; font-size: 10px; }
+.management-detail-route { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px; border-bottom: 1px solid #213755; }
+.management-detail-route > div { display: flex; flex-direction: column; gap: 2px; }
+.management-detail-route strong { color: #f6f8fc; font-family: ui-monospace, Consolas, monospace; font-size: 17px; }
+.management-detail-route small { color: #9caec6; font-size: 9px; }
+.management-detail-route > span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; color: #58baff; }
+.management-detail-route i { width: 34px; height: 1px; background: linear-gradient(90deg, #479fe7, #426184); }
+.management-detail-lines { display: flex; flex-direction: column; }
+.flight-progress-card { margin-top: auto; padding: 9px; border: 1px solid rgba(56, 79, 119, .38); border-radius: 9px; background: #091a33; }
+.flight-progress-card > strong { display: block; margin-bottom: 10px; color: #e8f0fd; font-size: 10px; }
+.flight-progress-track { display: flex; align-items: flex-start; justify-content: space-between; }
+.flight-progress-step { position: relative; z-index: 0; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; color: #8b9cb5; text-align: center; }
+.flight-progress-step:not(:last-child)::after { content: ''; position: absolute; z-index: -1; top: 8px; left: 50%; width: 100%; height: 2px; background: #34445e; }
+.flight-progress-step.complete:not(:last-child)::after { background: #11c982; }
+.flight-progress-step > span { width: 17px; height: 17px; display: grid; place-items: center; border: 2px solid #60718a; border-radius: 50%; background: #0a1931; }
+.flight-progress-step.complete > span { color: white; border-color: #0bc476; background: #0bc476; }
+.flight-progress-step.current > span { border-color: #36b8ff; box-shadow: 0 0 0 3px #138ad244; }
+.flight-progress-step small { font-size: 7px; white-space: nowrap; }
+.flight-progress-step.current small { color: #65c9ff; font-weight: 700; }
+.flight-detail-edit { min-height: 32px; display: flex; align-items: center; justify-content: center; gap: 6px; color: #e8f2ff; background: #163c76; border: 1px solid #2c5fa8; border-radius: 7px; cursor: pointer; font: 600 9px Inter, system-ui, sans-serif; }
+.flight-detail-edit:hover { background: #2055a1; }
+.flight-details-empty { min-height: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 22px; color: #8498b5; text-align: center; }
+.flight-details-empty strong { color: #e3ecfa; font-size: 12px; }
+.flight-details-empty span { color: #8a9db8; font-size: 9px; line-height: 1.5; }
+.flight-demo-note { display: flex; align-items: center; gap: 7px; color: #7084a1; font-size: 8px; }
+.flight-demo-note span { padding: 3px 5px; color: #ffc85c; border: 1px solid rgba(202, 149, 42, .28); border-radius: 4px; background: rgba(151, 101, 13, .16); font-size: 7px; font-weight: 750; letter-spacing: .08em; }
+.rows-per-page { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.rows-per-page select { height: 29px; padding: 0 8px; color: #c3d0e4; background: #0d1e39; border: 1px solid #263e62; border-radius: 6px; cursor: pointer; font-size: 9px; }
+
+/* Airport Management page */
+.airport-management-page { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 11px; overflow: auto; padding: 13px 14px 14px; color: #eaf1fc; background: #050d1d; }
+.airport-page-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.airport-page-title h1 { margin: 0; color: #f3f6ff; font-size: 21px; font-weight: 750; line-height: 1.2; letter-spacing: -.3px; }
+.airport-page-title p { margin: 4px 0 0; color: #92a2bb; font-size: 11px; }
+.airport-page-actions { display: flex; align-items: center; gap: 8px; }
+.airport-action { height: 37px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; color: #e3ebfa; background: #0a1931; border: 1px solid #29436b; border-radius: 9px; cursor: pointer; font: 600 10px Inter, system-ui, sans-serif; white-space: nowrap; }
+.airport-action:hover { border-color: #5578ad; background: #102448; }
+.airport-action.primary { color: white; border-color: #6944ed; background: linear-gradient(110deg, #7045f5, #5122cc); box-shadow: 0 5px 15px #4c28c333; }
+.airport-management-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+.airport-management-stat { min-width: 0; min-height: 68px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid rgba(56, 79, 119, .48); border-radius: 12px; background: linear-gradient(145deg, #0b1b37, #07142b); box-shadow: 0 7px 18px #0002; }
+.airport-stat-icon { width: 43px; height: 43px; flex: 0 0 43px; display: grid; place-items: center; border-radius: 10px; }
+.airport-stat-icon.cyan { color: #47d1ff; background: #0879c533; }
+.airport-stat-icon.green { color: #24e49a; background: #00a86a33; }
+.airport-stat-icon.purple { color: #d47cff; background: #873cc933; }
+.airport-stat-icon.amber { color: #ffc342; background: #d18f0c33; }
+.airport-stat-icon.teal { color: #19e1c1; background: #02a1972e; }
+.airport-stat-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.airport-stat-copy small { overflow: hidden; color: #bfcbdd; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.airport-stat-copy strong { color: #f4f7ff; font-size: 18px; font-weight: 750; line-height: 1; }
+.airport-stat-copy em { overflow: hidden; color: #778aa7; font-size: 7px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.airport-management-grid { min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(300px, 31%) minmax(0, 1fr); gap: 10px; }
+.airport-directory-card, .airport-detail-card { min-width: 0; min-height: 0; overflow: hidden; border: 1px solid rgba(56, 79, 119, .48); border-radius: 13px; background: linear-gradient(145deg, #081831, #061329); box-shadow: 0 8px 22px #0002; }
+.airport-directory-card { display: flex; flex-direction: column; }
+.airport-directory-head { min-height: 49px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; }
+.airport-directory-head h2 { margin: 0; color: #f0f5ff; font-size: 13px; font-weight: 720; }
+.airport-directory-head h2 span { color: #c1cce0; font-weight: 500; }
+.airport-directory-head small { display: block; margin-top: 3px; color: #8194b0; font-size: 8px; }
+.airport-directory-head > b, .airport-tab-heading > b { padding: 5px 8px; color: #efe7ff; border-radius: 7px; background: #5428c8; font-size: 8px; white-space: nowrap; }
+.airport-directory-filters { display: flex; gap: 6px; padding: 0 9px 9px; border-bottom: 1px solid rgba(56, 79, 119, .35); }
+.airport-directory-filters select, .airport-search { min-width: 0; height: 33px; color: #d5e0f1; background: #0b1b35; border: 1px solid #29436b; border-radius: 7px; font: 500 9px Inter, system-ui, sans-serif; }
+.airport-directory-filters select { flex: 0 0 auto; max-width: 100px; padding: 0 6px; cursor: pointer; }
+.airport-directory-filters select option { background: #0b1b35; }
+.airport-search { flex: 1; display: flex; align-items: center; gap: 6px; padding: 0 8px; color: #8ea2bf; }
+.airport-search input { width: 100%; min-width: 0; color: #eaf1fc; border: 0; outline: 0; background: transparent; font: inherit; }
+.airport-search input::placeholder { color: #778aa7; }
+.airport-directory-table-wrap { min-height: 0; flex: 1; overflow: auto; }
+.airport-directory-table { width: 100%; border-collapse: collapse; text-align: left; }
+.airport-directory-table thead { position: sticky; top: 0; z-index: 2; background: #102341; }
+.airport-directory-table th { height: 31px; padding: 0 6px; color: #adbbd0; border-bottom: 1px solid #263d60; font-size: 8px; font-weight: 650; white-space: nowrap; }
+.airport-directory-table td { padding: 6px; color: #d7e2f2; border-bottom: 1px solid rgba(54, 78, 117, .27); font-size: 9px; }
+.airport-directory-table tbody tr { cursor: pointer; transition: background .12s ease; }
+.airport-directory-table tbody tr:hover { background: rgba(30, 77, 132, .2); }
+.airport-directory-table tbody tr.selected { background: rgba(26, 92, 170, .3); box-shadow: inset 0 0 0 1px #3379c8; }
+.airport-code-chip { min-width: 39px; height: 24px; display: inline-grid; place-items: center; padding: 0 4px; color: #e8f2ff; background: linear-gradient(145deg, #173b70, #102749); border: 1px solid #294c7b; border-radius: 6px; font-size: 9px; }
+.airport-directory-table td:nth-child(2) { min-width: 130px; }
+.airport-name-cell, .airport-directory-table td:nth-child(2) small { max-width: 220px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.airport-name-cell { color: #eef4ff; font-size: 8px; font-weight: 650; }
+.airport-directory-table td:nth-child(2) small { margin-top: 2px; color: #94a6c0; font-size: 7px; }
+.airport-operational-pill { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; color: #bdf8d4; border: 1px solid #12a76840; border-radius: 99px; background: #06733e; font-size: 7px; font-weight: 650; white-space: nowrap; }
+.airport-operational-pill i { width: 6px; height: 6px; border-radius: 50%; background: #36ec91; }
+.airport-operational-pill.limited { color: #ffe2a0; border-color: #d79d3540; background: #76500d; }
+.airport-operational-pill.limited i { background: #ffc947; }
+.airport-directory-footer { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 10px; color: #9aabc2; border-top: 1px solid rgba(56, 79, 119, .35); font-size: 8px; }
+.airport-pagination { display: flex; align-items: center; gap: 3px; }
+.airport-pagination button { width: 26px; height: 25px; display: grid; place-items: center; color: #c4d0e3; background: #0d1e39; border: 1px solid #263e62; border-radius: 5px; cursor: pointer; font-size: 9px; }
+.airport-pagination button.active { color: white; background: #1855a0; border-color: #2876cc; }
+.airport-pagination button:disabled { opacity: .4; cursor: default; }
+.airport-empty { padding: 35px 10px; color: #8ea0b9; font-size: 10px; text-align: center; }
+.airport-detail-card { display: flex; flex-direction: column; overflow: auto; }
+.airport-detail-header { min-height: 59px; display: flex; align-items: center; gap: 9px; padding: 7px 10px; }
+.airport-detail-mark { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; color: white; border-radius: 11px; background: linear-gradient(145deg, #148cff, #523bea); box-shadow: 0 4px 14px #326cff3d; }
+.airport-detail-title { min-width: 0; flex: 1; }
+.airport-detail-title h2 { overflow: hidden; margin: 0; color: #f4f7ff; font-size: 14px; font-weight: 720; text-overflow: ellipsis; white-space: nowrap; }
+.airport-detail-title p { overflow: hidden; margin: 3px 0 0; color: #a3b2ca; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.airport-detail-title p span { padding: 0 3px; color: #526b91; }
+.airport-edit-button { width: 29px; height: 29px; display: grid; place-items: center; color: #b5c4d9; background: #0d203e; border: 1px solid #29436b; border-radius: 7px; cursor: pointer; }
+.airport-edit-button:hover { color: white; border-color: #6085bc; }
+.airport-detail-tabs { display: flex; gap: 6px; padding: 0 9px 8px; border-bottom: 1px solid rgba(56, 79, 119, .35); }
+.airport-detail-tabs button { min-width: 0; height: 32px; flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px; color: #ced9eb; background: #0c1e3a; border: 1px solid #263f66; border-radius: 7px; cursor: pointer; font: 600 8px Inter, system-ui, sans-serif; white-space: nowrap; }
+.airport-detail-tabs button:hover { border-color: #5274a7; }
+.airport-detail-tabs button.active { color: white; border-color: transparent; background: linear-gradient(110deg, #7447f0, #5124c9); box-shadow: 0 4px 12px #5124c944; }
+.airport-preview { height: clamp(185px, 27vh, 255px); flex: 0 0 clamp(185px, 27vh, 255px); overflow: hidden; border-bottom: 1px solid #233958; background: #061629; }
+.airport-preview > div { width: 100%; height: 100%; }
+.airport-overview-grid { display: grid; grid-template-columns: .9fr 1.05fr 1fr; gap: 8px; padding: 8px 8px 0; }
+.airport-subpanel { min-width: 0; overflow: hidden; border: 1px solid rgba(56, 79, 119, .38); border-radius: 9px; background: linear-gradient(145deg, #0b1d38, #08162c); }
+.airport-subpanel h3 { min-height: 32px; display: flex; align-items: center; gap: 5px; margin: 0; padding: 0 9px; color: #eff4ff; border-bottom: 1px solid rgba(56, 79, 119, .3); font-size: 10px; font-weight: 700; }
+.airport-subpanel h3 svg { color: #44d3ff; }
+.airport-subpanel h3 small { color: #9babbe; font-size: 8px; font-weight: 500; }
+.airport-info-row { min-height: 22px; display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 5px; padding: 0 8px; }
+.airport-info-row > span { display: grid; place-items: center; color: #8ea5c6; }
+.airport-info-row label { overflow: hidden; color: #c6d2e4; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.airport-info-row strong { overflow: hidden; color: #edf3fc; font-size: 8px; font-weight: 550; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.airport-runway-card { min-height: 54px; display: flex; align-items: center; gap: 7px; margin: 5px; padding: 6px; border: 1px solid rgba(56, 79, 119, .27); border-radius: 7px; background: #10213c; }
+.airport-runway-badge { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; color: #d5fff0; border-radius: 7px; background: #086746; font-size: 15px; font-weight: 750; }
+.airport-runway-badge.color-1 { color: #d5e8ff; background: #154f98; }
+.airport-runway-copy { min-width: 0; flex: 1; }
+.airport-runway-copy header { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.airport-runway-copy header strong { color: #eff4fc; font-family: ui-monospace, Consolas, monospace; font-size: 10px; }
+.runway-state { padding: 3px 5px; color: #baf3d0; border-radius: 99px; background: #086742; font-size: 7px; text-transform: capitalize; }
+.runway-state.occupied { color: #ffe6a6; background: #80570d; }
+.runway-state.closed { color: #ffd3d8; background: #8f2334; }
+.runway-state.maintenance { color: #ffe0c0; background: #854a20; }
+.airport-runway-copy > small { display: block; overflow: hidden; margin-top: 4px; color: #b3c1d4; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+.airport-runway-copy > small i, .airport-terminal-card small i { padding: 0 2px; color: #597294; font-style: normal; }
+.airport-more-count { display: block; padding: 0 8px 6px; color: #7e91ac; font-size: 7px; }
+.airport-terminal-card { min-height: 56px; display: flex; align-items: center; gap: 8px; margin: 5px; padding: 6px; border-radius: 7px; background: #10213c; }
+.terminal-number { width: 37px; height: 37px; flex: 0 0 37px; display: grid; place-items: center; color: #eedaff; border-radius: 7px; background: #55219c; font-size: 14px; font-weight: 750; }
+.terminal-number.terminal-1 { color: #d9ecff; background: #164d91; }
+.airport-terminal-card > div { min-width: 0; }
+.airport-terminal-card strong { display: block; overflow: hidden; color: #f0f4fc; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.airport-terminal-card small { display: block; margin-top: 4px; color: #b4c1d5; font-size: 7px; }
+.airport-empty-mini { padding: 12px 8px; color: #8d9db3; font-size: 8px; }
+.airport-overview-bottom { display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; padding: 8px; }
+.airport-activity-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; }
+.airport-activity-stats > div { min-width: 0; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 7px; background: #10213c; }
+.activity-icon { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 7px; }
+.activity-icon.arrival { color: #25e596; background: #04a46b3d; }
+.activity-icon.departure { color: #ffc83d; background: #b17b153d; }
+.activity-icon.delayed { color: #ff5572; background: #ac29433d; }
+.airport-activity-stats p { min-width: 0; margin: 0; }
+.airport-activity-stats small, .airport-activity-stats strong { display: block; }
+.airport-activity-stats small { overflow: hidden; color: #b1bfd3; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+.airport-activity-stats strong { margin-top: 2px; color: #f4f7fc; font-size: 15px; line-height: 1; }
+.airport-utilization-panel { padding-bottom: 5px; }
+.airport-utilization-row { display: grid; grid-template-columns: 35px 1fr 36px; align-items: center; gap: 7px; padding: 6px 9px 2px; }
+.airport-utilization-row > span { color: #dce7f8; font-family: ui-monospace, Consolas, monospace; font-size: 8px; }
+.airport-utilization-row > div { height: 8px; overflow: hidden; border-radius: 5px; background: #172b4a; }
+.airport-utilization-row > div i { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, #c13cff, #752cf2); }
+.airport-utilization-row > strong { color: #f4f0ff; font-size: 9px; text-align: right; }
+.airport-no-utilization { padding: 14px 9px; color: #8d9db3; font-size: 8px; }
+.airport-demo-note { display: flex; align-items: center; gap: 6px; color: #7285a0; font-size: 8px; }
+.airport-demo-note > span { padding: 3px 5px; color: #ffc85c; border: 1px solid #ca952a47; border-radius: 4px; background: #97650d29; font-size: 7px; font-weight: 750; letter-spacing: .08em; }
+.airport-tab-content { min-height: 0; flex: 1; overflow: auto; padding: 12px; }
+.airport-tab-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.airport-tab-heading h3 { margin: 0; color: #f0f5ff; font-size: 15px; }
+.airport-tab-heading p { margin: 3px 0 0; color: #8d9fb9; font-size: 9px; }
+.airport-expanded-list, .airport-activity-list { overflow: hidden; border: 1px solid rgba(56, 79, 119, .35); border-radius: 9px; }
+.airport-expanded-row { display: flex; align-items: center; gap: 12px; padding: 11px; border-bottom: 1px solid rgba(56, 79, 119, .3); background: #0b1b35; }
+.airport-expanded-row:last-child, .airport-activity-list article:last-child { border-bottom: 0; }
+.airport-expanded-main { min-width: 0; flex: 1; }
+.airport-expanded-main header { display: flex; align-items: center; gap: 9px; }
+.airport-expanded-main header strong { color: #f0f5ff; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.airport-expanded-main p, .airport-expanded-main > small { display: block; margin: 5px 0 0; color: #aebdd2; font-size: 9px; }
+.airport-expanded-main i { padding: 0 3px; color: #627a9b; font-style: normal; }
+.airport-runway-current { min-width: 140px; color: #d4e3f7; font-size: 9px; text-align: right; }
+.airport-runway-current small { display: block; margin-top: 4px; color: #8294af; font-size: 8px; }
+.airport-terminal-grid, .airport-infrastructure-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.airport-terminal-grid article, .airport-infrastructure-grid article { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid rgba(56, 79, 119, .35); border-radius: 9px; background: #0b1b35; }
+.airport-terminal-grid h4 { margin: 0; color: #edf3fc; font-size: 11px; }
+.airport-terminal-grid p { margin: 3px 0 6px; color: #9aabc2; font-size: 8px; }
+.airport-terminal-grid article > div > strong { color: #54d1ff; font-size: 13px; }
+.airport-terminal-grid article > div > strong small { color: #a9bad0; font-size: 8px; font-weight: 500; }
+.airport-infrastructure-grid article > span { width: 36px; height: 36px; display: grid; place-items: center; color: #53cfff; border-radius: 8px; background: #0879c533; }
+.airport-infrastructure-grid article small, .airport-infrastructure-grid article strong { display: block; }
+.airport-infrastructure-grid article small { color: #8fa2bd; font-size: 8px; }
+.airport-infrastructure-grid article strong { margin-top: 4px; color: #eff4fc; font-size: 10px; }
+.airport-description { margin: 10px 0 0; padding: 12px; color: #b4c2d7; border: 1px solid rgba(56, 79, 119, .3); border-radius: 8px; background: #0b1b35; font-size: 10px; line-height: 1.6; }
+.airport-activity-list article { min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 8px 11px; border-bottom: 1px solid rgba(56, 79, 119, .28); background: #0b1b35; }
+.airport-activity-type { width: 32px; height: 32px; display: grid; place-items: center; color: #77caff; border-radius: 8px; background: #126bb733; }
+.airport-activity-type.arrival { color: #41e9a2; background: #0b7c4d55; }
+.airport-activity-list article > div { min-width: 0; flex: 1; }
+.airport-activity-list article > div strong, .airport-activity-list article > div small { display: block; }
+.airport-activity-list article > div strong { color: #eff4fc; font-size: 10px; }
+.airport-activity-list article > div small { overflow: hidden; margin-top: 3px; color: #94a6c0; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.airport-activity-status { padding: 4px 7px; color: #c5e4ff; border-radius: 99px; background: #175ab2; font-size: 8px; text-transform: capitalize; }
+.airport-activity-status.landed { color: #c4ffdc; background: #087345; }
+.airport-activity-status.delayed { color: #ffdde1; background: #9d293b; }
+.airport-activity-list time { min-width: 48px; color: #dce7f7; font-size: 9px; text-align: right; }
+.airport-empty-large, .airport-detail-empty { min-height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #8498b5; font-size: 10px; text-align: center; }
+.airport-detail-empty { flex: 1; }
+.airport-detail-empty strong { color: #e4edf9; font-size: 13px; }
+.airport-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: #010713cc; backdrop-filter: blur(5px); }
+.airport-modal { width: min(470px, 100%); overflow: hidden; border: 1px solid #2b4165; border-radius: 13px; background: #081831; box-shadow: 0 22px 70px #0009; }
+.airport-modal > header { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-bottom: 1px solid #233a5c; }
+.airport-modal > header strong, .airport-modal > header small { display: block; }
+.airport-modal > header strong { color: #f3f7ff; font-size: 13px; }
+.airport-modal > header small { margin-top: 3px; color: #899db9; font-size: 9px; }
+.airport-modal > header button { width: 28px; height: 28px; display: grid; place-items: center; color: #a8b8d0; background: transparent; border: 0; cursor: pointer; }
+.airport-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; padding: 15px; }
+.airport-form-grid label { display: flex; flex-direction: column; gap: 5px; color: #aebdd2; font-size: 9px; }
+.airport-form-grid label:first-child { grid-column: span 2; }
+.airport-form-grid input { height: 35px; padding: 0 9px; color: #edf3fc; border: 1px solid #29436b; border-radius: 7px; outline: 0; background: #0b1b35; font: 10px Inter, system-ui, sans-serif; }
+.airport-form-grid input:focus { border-color: #377bc2; }
+.airport-modal > footer { display: flex; justify-content: flex-end; gap: 7px; padding: 11px 15px; border-top: 1px solid #233a5c; }
+.airport-modal > footer button { height: 33px; padding: 0 12px; color: #d8e3f3; border: 1px solid #2b4265; border-radius: 7px; background: #0c1c36; cursor: pointer; font-size: 9px; }
+.airport-modal > footer button.save { color: white; border-color: #6944ed; background: #5a35df; }
+
+/* Runway Management page */
+.runway-management-page { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 10px; overflow: auto; padding: 12px 14px 13px; color: #eaf1fc; background: #050d1d; }
+.runway-page-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.runway-page-title h1 { margin: 0; color: #f3f6ff; font-size: 21px; font-weight: 750; line-height: 1.2; letter-spacing: -.3px; }
+.runway-page-title p { margin: 4px 0 0; color: #92a2bb; font-size: 11px; }
+.runway-page-actions { display: flex; align-items: center; gap: 7px; }
+.runway-page-actions select { height: 36px; max-width: 150px; padding: 0 8px; color: #d9e5f6; border: 1px solid #29436b; border-radius: 8px; background: #0b1b35; font: 9px Inter, system-ui, sans-serif; }
+.runway-page-actions select option { background: #0b1b35; }
+.runway-action { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; color: #e2ebf8; background: #0a1931; border: 1px solid #29436b; border-radius: 8px; cursor: pointer; font: 600 9px Inter, system-ui, sans-serif; white-space: nowrap; }
+.runway-action:hover { border-color: #5578ad; background: #102448; }
+.runway-action.primary { color: white; border-color: #6944ed; background: linear-gradient(110deg, #7045f5, #5122cc); }
+.runway-action:disabled { opacity: .45; cursor: default; }
+.runway-management-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.runway-management-stat { min-width: 0; min-height: 66px; display: flex; align-items: center; gap: 9px; padding: 8px 9px; border: 1px solid rgba(56, 79, 119, .48); border-radius: 11px; background: linear-gradient(145deg, #0b1b37, #07142b); box-shadow: 0 7px 18px #0002; }
+.runway-stat-icon { width: 41px; height: 41px; flex: 0 0 41px; display: grid; place-items: center; border-radius: 10px; }
+.runway-stat-icon.cyan { color: #47d1ff; background: #0879c533; }
+.runway-stat-icon.green { color: #1ee295; background: #00a86a3d; }
+.runway-stat-icon.amber { color: #ffc342; background: #d18f0c3d; }
+.runway-stat-icon.rose { color: #ff5b75; background: #df34553d; }
+.runway-stat-icon.purple { color: #cb75ff; background: #873cc933; }
+.runway-stat-icon.teal { color: #19e1c1; background: #02a1972e; }
+.runway-stat-copy { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.runway-stat-copy small { overflow: hidden; color: #bfcbdd; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.runway-stat-copy strong { overflow: hidden; color: #f4f7ff; font-size: 17px; font-weight: 750; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+.runway-stat-copy em { overflow: hidden; color: #778aa7; font-size: 7px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.runway-scene-grid { min-height: 0; height: clamp(215px, 29vh, 270px); flex: 0 0 clamp(215px, 29vh, 270px); display: grid; grid-template-columns: minmax(290px, 21%) minmax(0, 1fr); gap: 9px; }
+.runway-list-panel, .runway-scene-panel, .runway-details-panel, .runway-timeline-panel, .runway-movements-panel, .runway-utilization-panel { min-width: 0; min-height: 0; overflow: hidden; border: 1px solid rgba(56, 79, 119, .5); border-radius: 12px; background: linear-gradient(145deg, #081831, #061329); box-shadow: 0 8px 22px #0002; }
+.runway-list-panel { display: flex; flex-direction: column; }
+.runway-list-panel > header { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-bottom: 1px solid rgba(56, 79, 119, .35); }
+.runway-list-panel h2, .runway-details-panel h2, .runway-timeline-panel h2, .runway-movements-panel h2, .runway-utilization-panel h2 { margin: 0; color: #f1f5fc; font-size: 12px; font-weight: 700; }
+.runway-list-panel > header small { display: block; margin-top: 2px; color: #7f92ae; font-size: 7px; }
+.runway-filter-icon { color: #9eb2ce; }
+.runway-list-filters { display: flex; align-items: center; gap: 5px; padding: 7px; border-bottom: 1px solid rgba(56, 79, 119, .3); }
+.runway-list-filters label { min-width: 0; height: 28px; flex: 1; display: flex; align-items: center; gap: 5px; padding: 0 6px; color: #8095b3; border: 1px solid #29436b; border-radius: 6px; background: #0b1b35; }
+.runway-list-filters input { width: 100%; min-width: 0; color: #e9f0fc; border: 0; outline: 0; background: transparent; font: 8px Inter, system-ui, sans-serif; }
+.runway-list-filters input::placeholder { color: #778aa7; }
+.runway-list-filters select { width: 90px; height: 28px; color: #d3dff0; border: 1px solid #29436b; border-radius: 6px; background: #0b1b35; font: 8px Inter, system-ui, sans-serif; }
+.runway-list-items { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; overflow: auto; padding: 7px; }
+.runway-list-item { min-height: 70px; display: flex; align-items: center; gap: 9px; padding: 8px; color: #eef4ff; text-align: left; border: 1px solid #29436b; border-radius: 9px; background: linear-gradient(145deg, #0d203e, #09172d); cursor: pointer; transition: .14s ease; }
+.runway-list-item:hover { border-color: #5278b5; background: #102749; }
+.runway-list-item.selected { border: 2px solid #16d77d; background: linear-gradient(145deg, #064a3d, #082b2d); box-shadow: inset 0 0 18px #02b87918, 0 4px 14px #02d18417; }
+.runway-list-icon { width: 46px; height: 46px; flex: 0 0 46px; display: grid; place-items: center; color: #d9f9ee; border: 1px solid #ffffff14; border-radius: 9px; background: #163c3a; }
+.runway-list-icon > span { font-size: 18px; font-weight: 800; letter-spacing: -5px; transform: rotate(-90deg); }
+.runway-list-copy { min-width: 0; flex: 1; }
+.runway-list-copy strong { display: flex; align-items: center; gap: 8px; color: #f4f7fc; font-size: 12px; }
+.runway-list-copy strong i { color: #58d1ff; font-style: normal; }
+.runway-list-copy small { display: block; overflow: hidden; margin-top: 7px; color: #c5d1e1; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.runway-list-copy small b { padding: 0 3px; color: #627a9b; }
+.runway-status-pill { flex: 0 0 auto; padding: 4px 6px; color: #c2f5d3; border-radius: 99px; background: #087b44; font-size: 7px; font-weight: 650; }
+.runway-status-pill.occupied { color: #ffedc0; background: #a66509; }
+.runway-status-pill.closed { color: #ffe2e5; background: #9b263a; }
+.runway-status-pill.maintenance { color: #ffe4cd; background: #914a22; }
+.runway-list-empty { display: grid; min-height: 80px; place-items: center; color: #899bb5; font-size: 9px; }
+.runway-scene-panel { position: relative; background: #071629; }
+.runway-scene-panel > div { width: 100%; height: 100%; }
+.runway-details-grid { min-height: 250px; flex: 1; display: grid; grid-template-columns: minmax(280px, 24%) minmax(0, 1.4fr) minmax(235px, .95fr); gap: 9px; }
+.runway-details-panel { display: flex; flex-direction: column; }
+.runway-details-panel > header, .runway-utilization-panel > header { min-height: 39px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-bottom: 1px solid rgba(56, 79, 119, .35); }
+.runway-details-content { min-height: 0; flex: 1; display: flex; flex-direction: column; overflow: auto; padding: 8px 9px; }
+.runway-status-large { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 6px; padding: 5px 9px; color: #c5ffdb; border-radius: 7px; background: #087b44; font-size: 9px; font-weight: 650; text-transform: capitalize; }
+.runway-status-large.occupied { color: #fff0c4; background: #95610c; }
+.runway-status-large.closed { color: #ffe0e4; background: #a22538; }
+.runway-status-large.maintenance { color: #ffe4ca; background: #874b23; }
+.runway-detail-row { min-height: 25px; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 6px; border-bottom: 1px solid rgba(56, 79, 119, .27); }
+.runway-detail-row > span { display: grid; place-items: center; color: #9aaec9; }
+.runway-detail-row label { color: #bdc9da; font-size: 8px; }
+.runway-detail-row b { overflow: hidden; color: #e7edf7; font-size: 8px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.runway-status-controls { margin-top: 7px; }
+.runway-status-controls > small { display: block; margin-bottom: 5px; color: #8799b2; font-size: 7px; }
+.runway-status-controls > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.runway-status-controls button { padding: 4px 6px; color: #91a4be; border: 1px solid #2b4163; border-radius: 5px; background: #0c1c36; cursor: pointer; font-size: 7px; }
+.runway-status-controls button.active.available { color: #c2f5d3; border-color: #168c56; background: #087b4438; }
+.runway-status-controls button.active.occupied { color: #ffe8b3; border-color: #b1781c; background: #9b620e4a; }
+.runway-status-controls button.active.closed { color: #ffdce0; border-color: #a83345; background: #a225383b; }
+.runway-status-controls button.active.maintenance { color: #ffe0c7; border-color: #a15a2a; background: #874b233b; }
+.runway-show-scene { min-height: 31px; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: auto; color: #e7f1ff; border: 1px solid #31598b; border-radius: 7px; background: linear-gradient(145deg, #143467, #0d2344); cursor: pointer; font: 600 8px Inter, system-ui, sans-serif; }
+.runway-show-scene:hover { border-color: #4b8bd4; }
+.runway-operations-column { min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(120px, .9fr) minmax(0, 1.35fr); gap: 9px; }
+.runway-timeline-panel { display: flex; flex-direction: column; }
+.runway-timeline-panel > header, .runway-movements-panel > header { min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; }
+.runway-timeline-panel h2 small { color: #a0aec2; font-size: 8px; font-weight: 500; }
+.runway-timeline-panel > header > span { color: #8498b3; font-size: 7px; }
+.runway-timeline { min-height: 0; flex: 1; position: relative; padding: 10px 12px 0; }
+.runway-timeline-now { position: absolute; z-index: 2; top: 0; display: flex; flex-direction: column; align-items: center; color: #fff; font-size: 7px; transform: translateX(-50%); }
+.runway-timeline-now b { padding: 3px 6px; border-radius: 6px; background: #7135e8; white-space: nowrap; }
+.runway-timeline-now i { width: 2px; flex: 1; min-height: 30px; background: #ad69ff; }
+.runway-timeline-track { height: 25px; position: relative; overflow: hidden; margin: 14px 0 4px; border-radius: 4px; background: #122744; }
+.runway-timeline-track::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, #0fd484 0%, #0fd484 33%, #9a42f1 33%, #9a42f1 50%, #13bce4 50%, #13bce4 65%, #101f37 65%, #101f37 68%); opacity: .85; }
+.timeline-event { width: 5px; height: 100%; position: absolute; z-index: 1; top: 0; background: #fff; box-shadow: 0 0 9px 2px currentColor; }
+.timeline-event.arrival { color: #50f0a1; }
+.timeline-event.departure { color: #69dfff; }
+.runway-timeline-hours { display: flex; justify-content: space-between; color: #c2cede; font-size: 7px; }
+.runway-timeline-panel > footer { min-height: 28px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; color: #c8d3e2; font-size: 7px; }
+.runway-timeline-panel > footer span { display: inline-flex; align-items: center; gap: 4px; }
+.runway-timeline-panel > footer i { width: 9px; height: 9px; display: inline-block; border-radius: 3px; background: #0fd484; }
+.runway-timeline-panel > footer i.occupied { background: #a84dfa; }
+.runway-timeline-panel > footer i.scheduled { background: #12bce4; }
+.runway-timeline-panel > footer .timeline-note { color: #8294ad; }
+.runway-movements-panel { display: flex; flex-direction: column; }
+.runway-movements-panel > header { min-height: 43px; border-bottom: 1px solid rgba(56, 79, 119, .35); }
+.runway-movements-panel > header small { display: block; margin-top: 3px; color: #8295b0; font-size: 7px; }
+.runway-movements-panel > header nav { display: flex; gap: 4px; }
+.runway-movements-panel > header nav button { padding: 5px 8px; color: #c5d2e4; border: 1px solid #2b4163; border-radius: 99px; background: #0c1c36; cursor: pointer; font-size: 7px; white-space: nowrap; }
+.runway-movements-panel > header nav button.active { color: #fff; border-color: #7948f1; background: #652de0; }
+.runway-movements-scroll { min-height: 0; flex: 1; overflow: auto; }
+.runway-movements-panel table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.runway-movements-panel thead { position: sticky; top: 0; z-index: 1; background: #102341; }
+.runway-movements-panel th { height: 27px; padding: 0 7px; color: #aab9cf; font-size: 7px; font-weight: 650; text-align: left; }
+.runway-movements-panel td { height: 30px; padding: 3px 7px; color: #dce5f2; border-top: 1px solid rgba(56, 79, 119, .26); font-size: 8px; }
+.runway-movements-panel td strong { color: #f0f5ff; }
+.runway-airline-cell { display: inline-flex; align-items: center; gap: 5px; }
+.runway-airline-cell img { width: 28px; height: 20px; object-fit: contain; border-radius: 4px; background: #fff; }
+.runway-operation { padding: 3px 6px; color: #b9edff; border-radius: 5px; background: #126bb755; font-size: 7px; text-transform: capitalize; }
+.runway-operation.arrival { color: #9cf2c1; background: #087b4450; }
+.runway-flight-status { padding: 3px 6px; color: #e3efff; border-radius: 99px; background: #1559bd; font-size: 7px; text-transform: capitalize; }
+.runway-flight-status.approaching, .runway-flight-status.boarding, .runway-flight-status.taxiing { color: #fff0bc; background: #9c650c; }
+.runway-flight-status.landed, .runway-flight-status.departed, .runway-flight-status.en-route { color: #c8ffdc; background: #087644; }
+.runway-flight-status.delayed { color: #ffe0e5; background: #a1273c; }
+.runway-utilization-panel { display: flex; flex-direction: column; }
+.runway-utilization-panel > header small { color: #8295b0; font-size: 7px; }
+.runway-utilization-content { min-height: 0; flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px; }
+.runway-donut { width: min(148px, 48%); aspect-ratio: 1; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; }
+.runway-donut::before { content: ''; width: 76%; height: 76%; grid-area: 1 / 1; border-radius: 50%; background: #081831; }
+.runway-donut > span { z-index: 1; grid-area: 1 / 1; color: #f3f7ff; font-size: 18px; font-weight: 750; }
+.runway-utilization-legend { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 9px; }
+.runway-utilization-legend > div { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 6px; color: #c8d3e2; font-size: 8px; }
+.runway-utilization-legend i { width: 9px; height: 9px; border-radius: 3px; background: #10d883; }
+.runway-utilization-legend i.occupied { background: #a84dfa; }
+.runway-utilization-legend i.scheduled { background: #13bce4; }
+.runway-utilization-legend i.maintenance { background: repeating-linear-gradient(135deg, #dfe8f5 0 2px, #223550 2px 4px); }
+.runway-utilization-legend strong { color: #f0f4fc; font-size: 8px; }
+.runway-utilization-panel > p { margin: 0 10px 9px; color: #788ba6; font-size: 7px; }
+.runway-demo-note { display: flex; align-items: center; gap: 6px; color: #7386a1; font-size: 7px; }
+.runway-demo-note > span { padding: 3px 5px; color: #ffc85c; border: 1px solid #ca952a47; border-radius: 4px; background: #97650d29; font-size: 6px; font-weight: 750; letter-spacing: .08em; }
+.runway-no-selection { min-height: 200px; display: grid; place-items: center; color: #8498b5; }
+.runway-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: #010713cc; backdrop-filter: blur(5px); }
+.runway-modal { width: min(510px, 100%); overflow: hidden; border: 1px solid #2b4165; border-radius: 13px; background: #081831; box-shadow: 0 22px 70px #0009; }
+.runway-modal > header { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-bottom: 1px solid #233a5c; }
+.runway-modal > header strong, .runway-modal > header small { display: block; }
+.runway-modal > header strong { color: #f3f7ff; font-size: 13px; }
+.runway-modal > header small { margin-top: 3px; color: #899db9; font-size: 9px; }
+.runway-modal > header button { width: 28px; height: 28px; display: grid; place-items: center; color: #a8b8d0; background: transparent; border: 0; cursor: pointer; }
+.runway-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px; }
+.runway-form-grid label { display: flex; flex-direction: column; gap: 5px; color: #adbed4; font-size: 9px; }
+.runway-form-grid input:not([type=checkbox]), .runway-form-grid select { height: 34px; padding: 0 8px; color: #edf3fc; border: 1px solid #29436b; border-radius: 7px; outline: 0; background: #0b1b35; font: 9px Inter, system-ui, sans-serif; }
+.runway-form-grid .runway-check-field { flex-direction: row; align-items: center; padding: 6px 0; }
+.runway-form-grid input[type=checkbox] { accent-color: #6550e9; }
+.runway-modal > footer { display: flex; justify-content: flex-end; gap: 7px; padding: 11px 15px; border-top: 1px solid #233a5c; }
+.runway-modal > footer button { height: 33px; padding: 0 12px; color: #d8e3f3; border: 1px solid #2b4265; border-radius: 7px; background: #0c1c36; cursor: pointer; font-size: 9px; }
+.runway-modal > footer button.save { color: white; border-color: #6944ed; background: #5a35df; }
+
+/* Flight Schedule page */
+.schedule-management-page { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 10px; overflow: auto; padding: 12px 14px 13px; color: #eaf1fc; background: #050d1d; }
+.schedule-page-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.schedule-page-title h1 { margin: 0; color: #f3f6ff; font-size: 21px; font-weight: 750; line-height: 1.2; letter-spacing: -.3px; }
+.schedule-page-title p { margin: 4px 0 0; color: #92a2bb; font-size: 11px; }
+.schedule-page-actions { display: flex; align-items: center; gap: 7px; }
+.schedule-page-actions nav { display: flex; gap: 5px; }
+.schedule-page-actions nav button, .schedule-action { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; color: #e2ebf8; background: #0a1931; border: 1px solid #29436b; border-radius: 8px; cursor: pointer; font: 600 9px Inter, system-ui, sans-serif; white-space: nowrap; }
+.schedule-page-actions nav button:hover, .schedule-action:hover { border-color: #5578ad; background: #102448; }
+.schedule-page-actions nav button.active, .schedule-action.primary { color: white; border-color: #6944ed; background: linear-gradient(110deg, #7045f5, #5122cc); }
+.schedule-management-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.schedule-stat-card { min-width: 0; min-height: 65px; display: flex; align-items: center; gap: 9px; padding: 8px 9px; border: 1px solid rgba(56, 79, 119, .48); border-radius: 11px; background: linear-gradient(145deg, #0b1b37, #07142b); box-shadow: 0 7px 18px #0002; }
+.schedule-stat-icon { width: 41px; height: 41px; flex: 0 0 41px; display: grid; place-items: center; border-radius: 10px; }
+.schedule-stat-icon.blue { color: #47d1ff; background: #0879c533; }
+.schedule-stat-icon.green { color: #24e49a; background: #00a86a33; }
+.schedule-stat-icon.amber { color: #ffc342; background: #d18f0c33; }
+.schedule-stat-icon.rose { color: #ff5b75; background: #df345533; }
+.schedule-stat-icon.teal { color: #19e1c1; background: #02a1972e; }
+.schedule-stat-icon.purple { color: #cb75ff; background: #873cc933; }
+.schedule-stat-card > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.schedule-stat-card small { overflow: hidden; color: #bfcbdd; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-stat-card strong { overflow: hidden; color: #f4f7ff; font-size: 17px; font-weight: 750; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-stat-card em { overflow: hidden; color: #778aa7; font-size: 7px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-runway-glyph { display: inline-flex; align-items: center; justify-content: center; color: #55d8ff; font-size: 14px; font-weight: 800; letter-spacing: -4px; line-height: 1; transform: rotate(-90deg); }
+.schedule-filter-bar { min-height: 46px; display: flex; align-items: center; gap: 7px; padding: 6px; border: 1px solid rgba(56, 79, 119, .45); border-radius: 10px; background: #08172e; }
+.schedule-filter-bar > select, .schedule-filter-select, .schedule-date-control, .schedule-search, .schedule-reset { height: 34px; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 0 8px; color: #d4e0f2; border: 1px solid #29436b; border-radius: 7px; background: #0b1b35; font: 500 8px Inter, system-ui, sans-serif; }
+.schedule-filter-bar > select { flex: 0 1 130px; cursor: pointer; }
+.schedule-filter-bar > select option, .schedule-filter-select option { background: #0b1b35; }
+.schedule-filter-select { flex: 0 1 140px; color: #a9bbd4; }
+.schedule-filter-select select { width: 100%; min-width: 0; color: #dce7f7; border: 0; outline: 0; background: transparent; font: inherit; }
+.schedule-date-control { flex: 0 0 auto; color: #a9bbd4; }
+.schedule-date-control button { width: 18px; height: 24px; display: grid; place-items: center; padding: 0; color: #aebdd1; border: 0; background: transparent; cursor: pointer; }
+.schedule-date-control input { width: 105px; color: #dce7f7; border: 0; outline: 0; background: transparent; color-scheme: dark; font: 8px Inter, system-ui, sans-serif; }
+.schedule-search { flex: 1 1 180px; color: #9aabc3; }
+.schedule-search input { width: 100%; min-width: 0; color: #eaf1fc; border: 0; outline: 0; background: transparent; font: inherit; }
+.schedule-search input::placeholder { color: #778aa7; }
+.schedule-reset { flex: 0 0 auto; cursor: pointer; }
+.schedule-reset:hover { border-color: #5578ad; color: #fff; }
+.schedule-content-grid { min-height: 0; flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 9px; }
+.schedule-main-column { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 9px; overflow: auto; }
+.schedule-timeline-card, .schedule-table-card, .schedule-week-card, .schedule-flight-detail { min-width: 0; overflow: hidden; border: 1px solid rgba(56, 79, 119, .48); border-radius: 12px; background: linear-gradient(145deg, #081831, #061329); box-shadow: 0 8px 22px #0002; }
+.schedule-timeline-card { flex: 0 0 auto; }
+.schedule-timeline-card > header, .schedule-table-card > header, .schedule-week-card > header { min-height: 41px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-bottom: 1px solid rgba(56, 79, 119, .35); }
+.schedule-timeline-card > header h2, .schedule-table-card h2, .schedule-week-card h2, .schedule-flight-detail > header h2 { display: flex; align-items: center; gap: 7px; margin: 0; color: #f0f5ff; font-size: 12px; font-weight: 700; }
+.schedule-timeline-card > header h2 > .schedule-runway-glyph { font-size: 16px; }
+.schedule-legend { display: flex; align-items: center; gap: 10px; }
+.schedule-legend span { display: inline-flex; align-items: center; gap: 4px; color: #c4d0e1; font-size: 7px; white-space: nowrap; }
+.schedule-legend i { width: 9px; height: 9px; display: inline-block; border-radius: 3px; background: #08ce7b; }
+.schedule-legend i.departure { background: #a73df1; }
+.schedule-legend i.taxiing { background: #0db5dc; }
+.schedule-legend i.turnaround { background: #e7a20a; }
+.schedule-legend i.maintenance { border: 1px solid #cad6e9; background: repeating-linear-gradient(135deg, #cad6e9 0 2px, #10203b 2px 4px); }
+.schedule-timeline-scroll { overflow-x: auto; }
+.schedule-timeline-inner { min-width: 680px; }
+.schedule-axis-row, .schedule-runway-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); }
+.schedule-axis-row { min-height: 40px; border-bottom: 1px solid #213958; background: #0b1b34; }
+.schedule-axis-row > strong { display: flex; align-items: center; padding-left: 10px; color: #becadd; border-right: 1px solid #203958; font-size: 8px; }
+.schedule-axis-row > div { position: relative; }
+.schedule-axis-row > div > span { position: absolute; top: 14px; color: #c1ccdc; font-size: 7px; white-space: nowrap; transform: translateX(-50%); }
+.schedule-runway-row { min-height: 50px; border-bottom: 1px solid rgba(56, 79, 119, .3); }
+.schedule-runway-label { display: flex; align-items: center; gap: 6px; padding: 5px 7px; border-right: 1px solid #203958; }
+.schedule-runway-label b { width: 31px; height: 29px; display: grid; place-items: center; color: #d4ffe8; border-radius: 6px; background: #086545; font-size: 11px; }
+.schedule-runway-row:nth-child(3) .schedule-runway-label b { color: #d5e9ff; background: #18549d; }
+.schedule-runway-label span { color: #c8d5e7; font-size: 7px; }
+.schedule-runway-label.unassigned b { color: #bbc8d8; background: #23344c; }
+.schedule-lane { position: relative; min-height: 50px; overflow: hidden; background: linear-gradient(180deg, #091930, #08162b); }
+.schedule-grid-line { width: 1px; position: absolute; top: 0; bottom: 0; background: #32466566; }
+.schedule-flight-block { min-width: 60px; height: 37px; position: absolute; top: 6px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; overflow: hidden; padding: 3px 6px; color: white; border: 1px solid #23d98c; border-radius: 6px; background: linear-gradient(110deg, #078d54, #09ad68); cursor: pointer; text-align: left; }
+.schedule-flight-block.departure { border-color: #bb67ff; background: linear-gradient(110deg, #7f2acb, #9a35df); }
+.schedule-flight-block.unassigned { border-color: #4e719c; background: #263c5b; }
+.schedule-flight-block.selected { z-index: 2; outline: 2px solid #6fd4ff; outline-offset: -2px; box-shadow: 0 0 10px #22bfff55; }
+.schedule-flight-block > svg { display: none; }
+.schedule-flight-block strong { max-width: 100%; overflow: hidden; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-flight-block small { max-width: 100%; overflow: hidden; color: #e9f3ff; font-size: 6px; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-no-movements { position: absolute; top: 18px; left: 8px; color: #6f829e; font-size: 8px; }
+.schedule-timeline-card > footer { min-height: 26px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px; color: #9aaac0; border-top: 1px solid rgba(56, 79, 119, .3); font-size: 7px; }
+.schedule-demo-caption { color: #7588a4; }
+.schedule-table-card { display: flex; flex-direction: column; flex: 1 0 250px; }
+.schedule-table-card > header { min-height: 43px; }
+.schedule-table-card > header > div { min-width: 0; }
+.schedule-table-card > header small, .schedule-week-card > header small { display: block; margin-top: 3px; color: #879bb7; font-size: 7px; }
+.schedule-table-card > header nav { display: flex; gap: 5px; }
+.schedule-table-card > header nav span { padding: 5px 8px; color: #d5e0f0; border: 1px solid #2b4163; border-radius: 99px; background: #0c1c36; font-size: 7px; white-space: nowrap; }
+.schedule-table-scroll { min-height: 0; flex: 1; overflow: auto; }
+.schedule-table-card table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.schedule-table-card thead { position: sticky; top: 0; z-index: 2; background: #102341; }
+.schedule-table-card th { height: 27px; padding: 0 7px; color: #aab9cf; font-size: 7px; font-weight: 650; text-align: left; }
+.schedule-table-card td { height: 30px; padding: 3px 7px; color: #dce5f2; border-top: 1px solid rgba(56, 79, 119, .26); font-size: 8px; }
+.schedule-table-card tbody tr { cursor: pointer; }
+.schedule-table-card tbody tr:hover, .schedule-table-card tbody tr.selected { background: rgba(31, 88, 151, .23); }
+.schedule-table-card td strong { color: #f2f6fd; }
+.schedule-table-airline { display: inline-flex; align-items: center; gap: 5px; }
+.schedule-table-airline > span { width: 30px; height: 20px; display: grid; place-items: center; overflow: hidden; border-radius: 4px; background: white; }
+.schedule-table-airline img { width: 27px; height: 18px; object-fit: contain; }
+.schedule-operation { padding: 3px 6px; color: #b8e8ff; border-radius: 5px; background: #126bb755; font-size: 7px; text-transform: capitalize; }
+.schedule-operation.arrival { color: #a3f4c4; background: #087b4450; }
+.schedule-flight-status { padding: 3px 6px; color: #e3efff; border-radius: 99px; background: #1559bd; font-size: 7px; text-transform: capitalize; }
+.schedule-flight-status.bg-green-900\/50, .schedule-flight-status.bg-emerald-900\/50, .schedule-flight-status.bg-green-900\/40 { color: #c8ffdc; background: #087644; }
+.schedule-flight-status.bg-yellow-900\/50, .schedule-flight-status.bg-teal-900\/50 { color: #fff0bc; background: #9c650c; }
+.schedule-flight-status.bg-orange-900\/50 { color: #ffe0e5; background: #a1273c; }
+.schedule-no-flights { min-height: 100px; display: grid; place-items: center; color: #8498b3; font-size: 9px; }
+.schedule-table-card > footer { min-height: 33px; display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 4px 9px; color: #9aaac0; border-top: 1px solid rgba(56, 79, 119, .32); font-size: 7px; }
+.schedule-table-card > footer > div { display: flex; gap: 3px; }
+.schedule-table-card > footer button, .schedule-table-card > footer select { height: 23px; min-width: 22px; padding: 0 5px; color: #c3d0e4; border: 1px solid #263e62; border-radius: 5px; background: #0d1e39; font-size: 7px; }
+.schedule-table-card > footer button.active { color: white; background: #1855a0; }
+.schedule-table-card > footer label { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.schedule-flight-detail { min-height: 0; display: flex; flex-direction: column; }
+.schedule-flight-detail > header { min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 11px; border-bottom: 1px solid rgba(56, 79, 119, .35); }
+.schedule-flight-detail > header h2 { font-size: 13px; }
+.schedule-flight-detail > header button { width: 27px; height: 27px; display: grid; place-items: center; color: #a6b8d0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+.schedule-flight-detail > header button:hover { color: white; background: #253c5f; }
+.schedule-detail-content { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 9px; overflow: auto; padding: 10px; }
+.schedule-detail-airline { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.schedule-airline-logo { width: 46px; height: 42px; flex: 0 0 46px; display: grid; place-items: center; overflow: hidden; border: 1px solid #263e62; border-radius: 8px; background: white; }
+.schedule-airline-logo img { width: 39px; height: 35px; object-fit: contain; }
+.schedule-detail-airline > div { min-width: 0; flex: 1; }
+.schedule-detail-airline > div strong, .schedule-detail-airline > div small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-detail-airline > div strong { color: #f3f6fd; font-size: 14px; }
+.schedule-detail-airline > div small { margin-top: 3px; color: #a0b1c8; font-size: 8px; }
+.schedule-detail-operation { flex: 0 0 auto; padding: 4px 7px; color: #c5eaff; border-radius: 99px; background: #1762bd; font-size: 7px; text-transform: capitalize; }
+.schedule-detail-operation.arrival { color: #c7f9d9; background: #087644; }
+.schedule-detail-route { display: flex; align-items: center; justify-content: space-between; padding: 9px; border: 1px solid rgba(60, 91, 139, .4); border-radius: 8px; background: #0c1e3a; }
+.schedule-detail-route > div { display: flex; flex-direction: column; gap: 3px; }
+.schedule-detail-route > div:last-child { text-align: right; }
+.schedule-detail-route strong { color: #f6f8fc; font-family: ui-monospace, Consolas, monospace; font-size: 16px; }
+.schedule-detail-route small { color: #9caec6; font-size: 8px; }
+.schedule-detail-route > span { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; color: #5ecaff; }
+.schedule-detail-route > span i { width: 28px; height: 1px; background: #277ba9; }
+.schedule-detail-rows { display: flex; flex-direction: column; }
+.schedule-detail-row { min-height: 30px; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 6px; border-bottom: 1px solid rgba(56, 79, 119, .29); }
+.schedule-detail-row > span:first-child { display: grid; place-items: center; color: #91a6c4; }
+.schedule-detail-row label { color: #bdc9da; font-size: 8px; }
+.schedule-detail-row b { color: #e8eef8; font-size: 8px; font-weight: 600; text-align: right; }
+.schedule-detail-status { padding: 4px 7px; color: #e3efff; border-radius: 99px; background: #1559bd; font-size: 7px; text-transform: capitalize; }
+.schedule-detail-status.landed, .schedule-detail-status.departed, .schedule-detail-status.en-route { color: #c8ffdc; background: #087644; }
+.schedule-detail-status.approaching, .schedule-detail-status.boarding, .schedule-detail-status.taxiing { color: #fff0bc; background: #9c650c; }
+.schedule-detail-status.delayed { color: #ffe0e5; background: #a1273c; }
+.schedule-progress-card { margin-top: auto; padding: 9px; border: 1px solid rgba(56, 79, 119, .38); border-radius: 9px; background: #091a33; }
+.schedule-progress-card > strong { display: block; margin-bottom: 11px; color: #e8f0fd; font-size: 10px; }
+.schedule-progress-track { display: flex; align-items: flex-start; justify-content: space-between; }
+.schedule-progress-step { position: relative; z-index: 0; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; color: #8b9cb5; text-align: center; }
+.schedule-progress-step:not(:last-child)::after { content: ''; position: absolute; z-index: -1; top: 8px; left: 50%; width: 100%; height: 2px; background: #34445e; }
+.schedule-progress-step.complete:not(:last-child)::after { background: #11c982; }
+.schedule-progress-step > span { width: 17px; height: 17px; display: grid; place-items: center; border: 2px solid #60718a; border-radius: 50%; background: #0a1931; }
+.schedule-progress-step.complete > span { color: white; border-color: #0bc476; background: #0bc476; }
+.schedule-progress-step.current > span { border-color: #36b8ff; box-shadow: 0 0 0 3px #138ad244; }
+.schedule-progress-step small { font-size: 6px; white-space: nowrap; }
+.schedule-progress-step.current small { color: #65c9ff; font-weight: 700; }
+.schedule-detail-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 18px; color: #8498b5; text-align: center; }
+.schedule-detail-empty strong { color: #e4edf9; font-size: 12px; }
+.schedule-detail-empty span { color: #8a9db8; font-size: 8px; line-height: 1.5; }
+.schedule-demo-note { display: flex; align-items: center; gap: 6px; color: #7386a1; font-size: 7px; }
+.schedule-demo-note > span { padding: 3px 5px; color: #ffc85c; border: 1px solid #ca952a47; border-radius: 4px; background: #97650d29; font-size: 6px; font-weight: 750; letter-spacing: .08em; }
+.schedule-week-card { flex: 1; display: flex; flex-direction: column; }
+.schedule-week-card > header > span { color: #91a5c0; font-size: 8px; }
+.schedule-week-grid { min-height: 0; flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.schedule-week-day { min-width: 0; display: flex; flex-direction: column; border-right: 1px solid rgba(56, 79, 119, .3); }
+.schedule-week-day.today { background: #0d2140; }
+.schedule-week-day > header { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 3px; border-bottom: 1px solid rgba(56, 79, 119, .35); }
+.schedule-week-day > header small { color: #8da0bb; font-size: 7px; }
+.schedule-week-day > header strong { color: #e9f2ff; font-size: 12px; }
+.schedule-week-day > div { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; overflow: auto; padding: 5px; }
+.schedule-week-day > div > p { color: #71849f; font-size: 7px; text-align: center; }
+.schedule-week-day > div > button { display: flex; flex-direction: column; gap: 3px; padding: 5px; color: #f3f8ff; border: 1px solid #16824d; border-radius: 5px; background: #09623d; cursor: pointer; text-align: left; }
+.schedule-week-day > div > button.departure { border-color: #773caf; background: #522280; }
+.schedule-week-day > div > button b, .schedule-week-day > div > button span { font-size: 7px; }
+.schedule-week-day > div > button small { overflow: hidden; font-size: 6px; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: #010713cc; backdrop-filter: blur(5px); }
+.schedule-modal { width: min(520px, 100%); overflow: hidden; border: 1px solid #2b4165; border-radius: 13px; background: #081831; box-shadow: 0 22px 70px #0009; }
+.schedule-modal > header { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-bottom: 1px solid #233a5c; }
+.schedule-modal > header strong, .schedule-modal > header small { display: block; }
+.schedule-modal > header strong { color: #f3f7ff; font-size: 13px; }
+.schedule-modal > header small { margin-top: 3px; color: #899db9; font-size: 9px; }
+.schedule-modal > header button { width: 28px; height: 28px; display: grid; place-items: center; color: #a8b8d0; border: 0; background: transparent; cursor: pointer; }
+.schedule-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px; }
+.schedule-form-grid label { display: flex; flex-direction: column; gap: 5px; color: #adbed4; font-size: 9px; }
+.schedule-form-grid input, .schedule-form-grid select { height: 34px; padding: 0 8px; color: #edf3fc; border: 1px solid #29436b; border-radius: 7px; outline: 0; background: #0b1b35; color-scheme: dark; font: 9px Inter, system-ui, sans-serif; }
+.schedule-modal > footer { display: flex; justify-content: flex-end; gap: 7px; padding: 11px 15px; border-top: 1px solid #233a5c; }
+.schedule-modal > footer button { height: 33px; padding: 0 12px; color: #d8e3f3; border: 1px solid #2b4265; border-radius: 7px; background: #0c1c36; cursor: pointer; font-size: 9px; }
+.schedule-modal > footer button.save { color: white; border-color: #6944ed; background: #5a35df; }
+
+/* Analytics & Reports page */
+.analytics-management-page { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 10px; overflow: auto; padding: 12px 14px 13px; color: #eaf1fc; background: #050d1d; }
+.analytics-page-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.analytics-page-title h1 { margin: 0; color: #f3f6ff; font-size: 21px; font-weight: 750; line-height: 1.2; letter-spacing: -.3px; }
+.analytics-page-title p { margin: 4px 0 0; color: #92a2bb; font-size: 11px; }
+.analytics-page-actions { display: flex; align-items: center; gap: 8px; }
+.analytics-page-actions nav { display: flex; gap: 5px; }
+.analytics-page-actions nav button, .analytics-generate-button { height: 35px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 11px; color: #e1eafa; border: 1px solid #29436b; border-radius: 8px; background: #0a1931; cursor: pointer; font: 600 9px Inter, system-ui, sans-serif; white-space: nowrap; }
+.analytics-page-actions nav button:hover { border-color: #577bb1; background: #102448; }
+.analytics-page-actions nav button.active, .analytics-generate-button { color: white; border-color: #6944ed; background: linear-gradient(110deg, #7045f5, #5122cc); }
+.analytics-report-menu { position: relative; }
+.analytics-generate-button { gap: 7px; }
+.analytics-generate-button > span { margin-left: 3px; font-size: 14px; }
+.analytics-report-dropdown { min-width: 195px; position: absolute; z-index: 15; top: calc(100% + 5px); right: 0; display: flex; flex-direction: column; padding: 5px; border: 1px solid #304a70; border-radius: 8px; background: #0a1a34; box-shadow: 0 12px 28px #0008; }
+.analytics-report-dropdown button { display: flex; align-items: center; gap: 7px; padding: 8px; color: #dce7f7; border: 0; border-radius: 5px; background: transparent; cursor: pointer; font-size: 8px; text-align: left; }
+.analytics-report-dropdown button:hover { background: #172e50; }
+.analytics-custom-range { display: flex; align-items: center; gap: 10px; padding: 7px 9px; color: #b5c4d8; border: 1px solid #29436b; border-radius: 8px; background: #091a33; font-size: 8px; }
+.analytics-custom-range label { display: flex; align-items: center; gap: 5px; }
+.analytics-custom-range input { height: 26px; color: #e1ebf8; border: 1px solid #2b456b; border-radius: 5px; background: #0b1b35; color-scheme: dark; font-size: 8px; }
+.analytics-custom-range small { margin-left: auto; color: #7f92ad; }
+.analytics-kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.analytics-kpi { min-width: 0; min-height: 66px; display: flex; align-items: center; gap: 9px; padding: 8px; border: 1px solid rgba(56, 79, 119, .48); border-radius: 11px; background: linear-gradient(145deg, #0b1b37, #07142b); box-shadow: 0 7px 18px #0002; }
+.analytics-kpi-icon { width: 41px; height: 41px; flex: 0 0 41px; display: grid; place-items: center; border-radius: 10px; }
+.analytics-kpi-icon.cyan, .analytics-kpi-icon.blue { color: #47d1ff; background: #0879c533; }
+.analytics-kpi-icon.green { color: #24e49a; background: #00a86a33; }
+.analytics-kpi-icon.amber { color: #ffc342; background: #d18f0c33; }
+.analytics-kpi-icon.purple { color: #cb75ff; background: #873cc933; }
+.analytics-kpi > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.analytics-kpi small { overflow: hidden; color: #bfcbdd; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.analytics-kpi strong { overflow: hidden; color: #f4f7ff; font-size: 17px; font-weight: 750; line-height: 1; text-overflow: ellipsis; white-space: nowrap; }
+.analytics-kpi em { overflow: hidden; color: #778aa7; font-size: 7px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.analytics-runway-glyph { display: inline-flex; align-items: center; justify-content: center; color: #55d8ff; font-size: 15px; font-weight: 800; letter-spacing: -4px; line-height: 1; transform: rotate(-90deg); }
+.analytics-chart-grid { display: grid; gap: 9px; }
+.analytics-chart-row-one { grid-template-columns: 1.15fr 1.22fr 1fr; }
+.analytics-chart-row-two { grid-template-columns: 1.08fr 1.07fr 1.15fr; }
+.analytics-chart-row-three { grid-template-columns: 1.55fr 1.05fr 1.03fr; }
+.analytics-panel { min-width: 0; min-height: 190px; overflow: hidden; border: 1px solid rgba(56, 79, 119, .48); border-radius: 12px; background: linear-gradient(145deg, #081831, #061329); box-shadow: 0 8px 22px #0002; }
+.analytics-panel > header { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; }
+.analytics-panel > header h2 { display: flex; align-items: center; gap: 6px; margin: 0; color: #eff4fd; font-size: 11px; font-weight: 700; }
+.analytics-panel > header h2 svg { color: #f3c72f; }
+.analytics-panel-tag { color: #8396b1; font-size: 7px; white-space: nowrap; }
+.analytics-key { display: flex; align-items: center; gap: 9px; }
+.analytics-key span { display: inline-flex; align-items: center; gap: 4px; color: #ccd7e8; font-size: 7px; white-space: nowrap; }
+.analytics-key i { width: 9px; height: 9px; display: inline-block; border-radius: 50%; background: #10c9e9; }
+.analytics-key i.purple { background: #bd55f0; }
+.analytics-chart-area { width: 100%; height: 145px; padding: 0 7px 5px; }
+.analytics-chart-row-three .analytics-chart-area { height: 157px; }
+.analytics-panel > footer { min-height: 22px; display: flex; align-items: center; justify-content: center; gap: 13px; padding: 3px 8px; color: #7185a0; border-top: 1px solid rgba(56, 79, 119, .23); font-size: 6px; }
+.analytics-donut-layout { min-height: 145px; display: flex; align-items: center; gap: 6px; padding: 5px 8px 9px; }
+.analytics-donut-wrap { width: 47%; max-width: 152px; min-width: 95px; height: 130px; position: relative; flex: 0 0 47%; }
+.analytics-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.analytics-donut-center strong { color: #f3f6fd; font-size: 15px; font-weight: 750; }
+.analytics-donut-center small { margin-top: 1px; color: #c2cee0; font-size: 7px; }
+.analytics-donut-legend { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.analytics-donut-legend > div { min-width: 0; display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 5px; }
+.analytics-donut-legend i { width: 9px; height: 9px; border-radius: 3px; }
+.analytics-donut-legend span { overflow: hidden; color: #d0d9e7; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; text-transform: capitalize; }
+.analytics-donut-legend b { color: #e5ecf7; font-size: 8px; font-weight: 600; }
+.analytics-utilization-list { display: flex; flex-direction: column; gap: 16px; padding: 16px 10px 6px; }
+.analytics-utilization-row { display: grid; grid-template-columns: 71px minmax(0, 1fr) 39px; align-items: center; gap: 8px; }
+.analytics-utilization-row > b { color: #ecf2fb; font-size: 8px; }
+.analytics-utilization-row > b small { color: #a8b8ce; font-size: 7px; font-weight: 500; }
+.analytics-utilization-row > div { height: 12px; overflow: hidden; border-radius: 5px; background: #1a3559; }
+.analytics-utilization-row > div i { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg, #c33df1, #8a2ce5); }
+.analytics-utilization-row > strong { color: #f0f5fc; font-size: 8px; text-align: right; }
+.analytics-util-legend { display: inline-flex; align-items: center; gap: 5px; color: #c8d3e2; font-size: 7px; }
+.analytics-util-legend i { width: 9px; height: 9px; border-radius: 3px; background: #b645ea; }
+.analytics-util-legend i.empty { background: #1a3559; }
+.analytics-insights-panel > header, .analytics-reports-panel > header { border-bottom: 1px solid rgba(56, 79, 119, .28); }
+.analytics-insights-panel > div, .analytics-reports-panel > div { padding: 2px 9px; }
+.analytics-insight { min-height: 34px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(56, 79, 119, .3); }
+.analytics-insight:last-child { border-bottom: 0; }
+.analytics-insight svg { flex: 0 0 17px; color: #13c992; }
+.analytics-insight svg.cyan { color: #25c7e8; }
+.analytics-insight svg.purple { color: #b553f0; }
+.analytics-insight svg.blue { color: #30cbe8; }
+.analytics-insight span { color: #d2dceb; font-size: 7px; line-height: 1.35; }
+.analytics-report-row { min-height: 32px; display: grid; grid-template-columns: 15px minmax(0, 1fr) auto; align-items: center; gap: 6px; border-bottom: 1px solid rgba(56, 79, 119, .28); }
+.analytics-report-row:last-child { border-bottom: 0; }
+.analytics-report-row > svg { color: #c5d6ee; }
+.analytics-report-row > span { overflow: hidden; color: #d7e1ef; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }
+.analytics-report-row button { height: 22px; display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; color: white; border: 0; border-radius: 5px; background: linear-gradient(110deg, #7045f5, #5122cc); cursor: pointer; font-size: 7px; }
+.analytics-demo-note { display: flex; align-items: center; gap: 6px; color: #7386a1; font-size: 7px; }
+.analytics-demo-note > span { padding: 3px 5px; color: #ffc85c; border: 1px solid #ca952a47; border-radius: 4px; background: #97650d29; font-size: 6px; font-weight: 750; letter-spacing: .08em; }
+@media (max-width: 1450px) {
+  .analytics-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .analytics-chart-row-one, .analytics-chart-row-two, .analytics-chart-row-three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analytics-chart-row-one > :last-child, .analytics-chart-row-two > :last-child, .analytics-chart-row-three > :last-child { min-height: 190px; }
+  .analytics-chart-row-three > :first-child { grid-column: span 2; }
+}
+@media (max-width: 1050px) {
+  .analytics-page-title { align-items: flex-start; flex-direction: column; }
+  .analytics-page-actions { width: 100%; justify-content: space-between; }
+  .analytics-chart-row-one, .analytics-chart-row-two, .analytics-chart-row-three { grid-template-columns: minmax(0, 1fr); }
+  .analytics-chart-row-one > :last-child, .analytics-chart-row-two > :last-child, .analytics-chart-row-three > :last-child, .analytics-chart-row-three > :first-child { grid-column: auto; }
+}
+@media (max-width: 700px) {
+  .analytics-management-page { gap: 8px; padding: 9px; }
+  .analytics-page-actions { flex-wrap: wrap; }
+  .analytics-page-actions nav { width: 100%; }
+  .analytics-page-actions nav button { flex: 1; padding-inline: 5px; font-size: 7px; }
+  .analytics-generate-button { flex: 1; }
+  .analytics-report-menu { flex: 1; }
+  .analytics-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .analytics-kpi { min-height: 60px; gap: 6px; padding: 6px; }
+  .analytics-kpi-icon { width: 34px; height: 34px; flex-basis: 34px; }
+  .analytics-kpi strong { font-size: 15px; }
+  .analytics-panel { min-height: 205px; }
+  .analytics-chart-area { height: 158px; }
+  .analytics-donut-layout { min-height: 155px; }
+  .analytics-custom-range { flex-wrap: wrap; }
+  .analytics-custom-range small { flex-basis: 100%; margin-left: 0; }
+}
+
+/* Larger, easier-to-read typography for Schedule and Analytics */
+.schedule-management-page .schedule-page-title h1, .analytics-management-page .analytics-page-title h1 { font-size: 24px; }
+.schedule-management-page .schedule-page-title p, .analytics-management-page .analytics-page-title p { font-size: 13px; }
+.schedule-management-page .schedule-page-actions nav button, .schedule-management-page .schedule-action, .schedule-management-page .schedule-filter-bar > select, .schedule-management-page .schedule-filter-select, .schedule-management-page .schedule-date-control, .schedule-management-page .schedule-search, .schedule-management-page .schedule-reset { font-size: 10px; }
+.schedule-management-page .schedule-stat-card small { font-size: 10px; }
+.schedule-management-page .schedule-stat-card strong { font-size: 20px; }
+.schedule-management-page .schedule-stat-card em { font-size: 9px; }
+.schedule-management-page .schedule-timeline-card > header h2, .schedule-management-page .schedule-table-card h2, .schedule-management-page .schedule-week-card h2, .schedule-management-page .schedule-flight-detail > header h2 { font-size: 14px; }
+.schedule-management-page .schedule-legend span, .schedule-management-page .schedule-axis-row > strong, .schedule-management-page .schedule-axis-row > div > span, .schedule-management-page .schedule-runway-label span { font-size: 9px; }
+.schedule-management-page .schedule-runway-label b { font-size: 13px; }
+.schedule-management-page .schedule-flight-block strong { font-size: 10px; }
+.schedule-management-page .schedule-flight-block small { font-size: 8px; }
+.schedule-management-page .schedule-table-card > header small, .schedule-management-page .schedule-week-card > header small { font-size: 9px; }
+.schedule-management-page .schedule-table-card > header nav span { font-size: 9px; }
+.schedule-management-page .schedule-table-card th { height: 30px; font-size: 9px; }
+.schedule-management-page .schedule-table-card td { height: 34px; font-size: 10px; }
+.schedule-management-page .schedule-operation, .schedule-management-page .schedule-flight-status { font-size: 9px; }
+.schedule-management-page .schedule-table-card > footer, .schedule-management-page .schedule-table-card > footer button, .schedule-management-page .schedule-table-card > footer select { font-size: 9px; }
+.schedule-management-page .schedule-detail-airline > div strong { font-size: 16px; }
+.schedule-management-page .schedule-detail-airline > div small, .schedule-management-page .schedule-detail-operation { font-size: 9px; }
+.schedule-management-page .schedule-detail-route strong { font-size: 18px; }
+.schedule-management-page .schedule-detail-route small, .schedule-management-page .schedule-detail-row label, .schedule-management-page .schedule-detail-row b, .schedule-management-page .schedule-detail-status { font-size: 10px; }
+.schedule-management-page .schedule-progress-card > strong { font-size: 12px; }
+.schedule-management-page .schedule-progress-step small { font-size: 8px; }
+.schedule-management-page .schedule-demo-note { font-size: 9px; }
+.schedule-management-page .schedule-week-day > header small, .schedule-management-page .schedule-week-day > div > button b, .schedule-management-page .schedule-week-day > div > button span { font-size: 9px; }
+.analytics-management-page .analytics-page-actions nav button, .analytics-management-page .analytics-generate-button { font-size: 11px; }
+.analytics-management-page .analytics-custom-range, .analytics-management-page .analytics-custom-range input { font-size: 10px; }
+.analytics-management-page .analytics-kpi small { font-size: 10px; }
+.analytics-management-page .analytics-kpi strong { font-size: 20px; }
+.analytics-management-page .analytics-kpi em { font-size: 9px; }
+.analytics-management-page .analytics-panel > header h2 { font-size: 13px; }
+.analytics-management-page .analytics-panel-tag, .analytics-management-page .analytics-key span { font-size: 9px; }
+.analytics-management-page .analytics-panel > footer { font-size: 8px; }
+.analytics-management-page .analytics-donut-center strong { font-size: 17px; }
+.analytics-management-page .analytics-donut-center small { font-size: 9px; }
+.analytics-management-page .analytics-donut-legend span, .analytics-management-page .analytics-donut-legend b { font-size: 10px; }
+.analytics-management-page .analytics-utilization-row > b, .analytics-management-page .analytics-utilization-row > strong, .analytics-management-page .analytics-util-legend { font-size: 9px; }
+.analytics-management-page .analytics-utilization-row > b small { font-size: 8px; }
+.analytics-management-page .analytics-insight { min-height: 39px; }
+.analytics-management-page .analytics-insight span, .analytics-management-page .analytics-report-row > span { font-size: 9px; }
+.analytics-management-page .analytics-report-row button { height: 24px; font-size: 8px; }
+.analytics-management-page .analytics-demo-note { font-size: 9px; }
+.analytics-management-page .recharts-cartesian-axis-tick text { font-size: 10px !important; }
+@media (max-width: 700px) {
+  .schedule-management-page .schedule-page-title h1, .analytics-management-page .analytics-page-title h1 { font-size: 22px; }
+  .schedule-management-page .schedule-page-title p, .analytics-management-page .analytics-page-title p { font-size: 12px; }
+  .schedule-management-page .schedule-table-card td, .analytics-management-page .analytics-donut-legend span, .analytics-management-page .analytics-donut-legend b { font-size: 9px; }
+  .analytics-management-page .analytics-kpi strong, .schedule-management-page .schedule-stat-card strong { font-size: 18px; }
+}
+
+/* Larger typography across the remaining operations pages */
+.dashboard-content .stat-label { font-size: 12px; }
+.dashboard-content .stat-value { font-size: 24px; }
+.dashboard-content .stat-detail { font-size: 10px; }
+.dashboard-content .dashboard-panel-heading h2 { font-size: 15px; }
+.dashboard-content .dashboard-panel-heading p { font-size: 10px; }
+.dashboard-content .flight-tab { font-size: 9px; }
+.dashboard-content .flight-table th { font-size: 10px; }
+.dashboard-content .flight-table td, .dashboard-content .flight-number { font-size: 10px; }
+.dashboard-content .flight-status, .dashboard-content .runway-status { font-size: 9px; }
+.dashboard-content .runway-main strong { font-size: 13px; }
+.dashboard-content .runway-meta, .dashboard-content .runway-current { font-size: 9px; }
+.dashboard-content .dashboard-footnote { font-size: 9px; }
+.dashboard-content .recharts-cartesian-axis-tick text, .dashboard-content .recharts-legend-item-text { font-size: 10px !important; }
+
+.flight-management-page .flight-page-title h1, .airport-management-page .airport-page-title h1, .runway-management-page .runway-page-title h1 { font-size: 24px; }
+.flight-management-page .flight-page-title p, .airport-management-page .airport-page-title p, .runway-management-page .runway-page-title p { font-size: 13px; }
+.flight-management-page .flight-action, .airport-management-page .airport-action, .runway-management-page .runway-action { font-size: 11px; }
+.flight-management-page .flight-stat-copy span, .airport-management-page .airport-stat-copy small, .runway-management-page .runway-stat-copy small { font-size: 10px; }
+.flight-management-page .flight-stat-copy strong, .airport-management-page .airport-stat-copy strong, .runway-management-page .runway-stat-copy strong { font-size: 20px; }
+.flight-management-page .flight-stat-copy small, .airport-management-page .airport-stat-copy em, .runway-management-page .runway-stat-copy em { font-size: 9px; }
+.flight-management-page .flight-filter-bar select, .flight-management-page .flight-search, .flight-management-page .flight-date-filter, .flight-management-page .flight-reset { font-size: 10px; }
+.flight-management-page .management-flight-table th { font-size: 10px; }
+.flight-management-page .management-flight-table td, .flight-management-page .management-flight-number { font-size: 10px; }
+.flight-management-page .management-operation, .flight-management-page .management-status { font-size: 9px; }
+.flight-management-page .flight-table-footer, .flight-management-page .flight-pagination button, .flight-management-page .rows-per-page { font-size: 9px; }
+.flight-management-page .flight-detail-management-head { font-size: 15px; }
+.flight-management-page .management-detail-airline > div strong { font-size: 15px; }
+.flight-management-page .management-detail-airline > div small, .flight-management-page .management-detail-line label, .flight-management-page .management-detail-line strong { font-size: 10px; }
+.flight-management-page .management-detail-line { min-height: 33px; }
+.flight-management-page .management-flight-progress h3 { font-size: 12px; }
+.flight-management-page .management-progress-steps { font-size: 8px; }
+
+.airport-management-page .airport-action { font-size: 11px; }
+.airport-management-page .airport-directory-head h2 { font-size: 15px; }
+.airport-management-page .airport-directory-head small { font-size: 9px; }
+.airport-management-page .airport-directory-head > b, .airport-management-page .airport-tab-heading > b { font-size: 9px; }
+.airport-management-page .airport-directory-filters select, .airport-management-page .airport-search { font-size: 10px; }
+.airport-management-page .airport-directory-table th { font-size: 9px; }
+.airport-management-page .airport-directory-table td { font-size: 10px; }
+.airport-management-page .airport-name-cell { font-size: 10px; }
+.airport-management-page .airport-directory-table td:nth-child(2) small { font-size: 9px; }
+.airport-management-page .airport-code-chip { font-size: 10px; }
+.airport-management-page .airport-operational-pill { font-size: 8px; }
+.airport-management-page .airport-directory-footer { font-size: 9px; }
+.airport-management-page .airport-detail-title h2 { font-size: 16px; }
+.airport-management-page .airport-detail-title p { font-size: 10px; }
+.airport-management-page .airport-detail-tabs button { font-size: 9px; }
+.airport-management-page .airport-subpanel h3 { font-size: 12px; }
+.airport-management-page .airport-info-row label, .airport-management-page .airport-info-row strong { font-size: 9px; }
+.airport-management-page .airport-info-row { min-height: 25px; }
+.airport-management-page .airport-runway-copy header strong { font-size: 11px; }
+.airport-management-page .airport-runway-copy > small, .airport-management-page .runway-state { font-size: 8px; }
+.airport-management-page .airport-terminal-card strong { font-size: 9px; }
+.airport-management-page .airport-terminal-card small { font-size: 8px; }
+.airport-management-page .airport-activity-stats small { font-size: 8px; }
+.airport-management-page .airport-activity-stats strong { font-size: 17px; }
+.airport-management-page .airport-utilization-row > span, .airport-management-page .airport-utilization-row > strong { font-size: 10px; }
+.airport-management-page .airport-tab-heading h3 { font-size: 17px; }
+.airport-management-page .airport-tab-heading p, .airport-management-page .airport-expanded-main p, .airport-management-page .airport-expanded-main > small { font-size: 10px; }
+.airport-management-page .airport-terminal-grid h4 { font-size: 13px; }
+.airport-management-page .airport-infrastructure-grid article small { font-size: 9px; }
+.airport-management-page .airport-infrastructure-grid article strong { font-size: 12px; }
+.airport-management-page .airport-description { font-size: 12px; }
+.airport-management-page .airport-demo-note { font-size: 9px; }
+
+.runway-management-page .runway-page-actions select { font-size: 10px; }
+.runway-management-page .runway-list-panel h2, .runway-management-page .runway-details-panel h2, .runway-management-page .runway-timeline-panel h2, .runway-management-page .runway-movements-panel h2, .runway-management-page .runway-utilization-panel h2 { font-size: 14px; }
+.runway-management-page .runway-list-panel > header small { font-size: 9px; }
+.runway-management-page .runway-list-filters input, .runway-management-page .runway-list-filters select { font-size: 9px; }
+.runway-management-page .runway-list-item { min-height: 76px; }
+.runway-management-page .runway-list-copy strong { font-size: 14px; }
+.runway-management-page .runway-list-copy small { font-size: 9px; }
+.runway-management-page .runway-status-pill, .runway-management-page .runway-status-large { font-size: 9px; }
+.runway-management-page .runway-detail-row { min-height: 28px; }
+.runway-management-page .runway-detail-row label, .runway-management-page .runway-detail-row b { font-size: 9px; }
+.runway-management-page .runway-status-controls > small, .runway-management-page .runway-status-controls button { font-size: 8px; }
+.runway-management-page .runway-show-scene { font-size: 9px; }
+.runway-management-page .runway-timeline-panel h2 small, .runway-management-page .runway-timeline-panel > header > span { font-size: 9px; }
+.runway-management-page .runway-timeline-now { font-size: 8px; }
+.runway-management-page .runway-timeline-hours, .runway-management-page .runway-timeline-panel > footer { font-size: 8px; }
+.runway-management-page .runway-movements-panel > header small { font-size: 9px; }
+.runway-management-page .runway-movements-panel > header nav button { font-size: 9px; }
+.runway-management-page .runway-movements-panel th { font-size: 9px; }
+.runway-management-page .runway-movements-panel td { height: 34px; font-size: 9px; }
+.runway-management-page .runway-operation, .runway-management-page .runway-flight-status { font-size: 8px; }
+.runway-management-page .runway-utilization-legend > div, .runway-management-page .runway-utilization-legend strong { font-size: 9px; }
+.runway-management-page .runway-utilization-panel > p, .runway-management-page .runway-demo-note { font-size: 8px; }
+
+@media (max-width: 700px) {
+  .dashboard-content .stat-label { font-size: 10px; }
+  .dashboard-content .stat-value { font-size: 20px; }
+  .dashboard-content .stat-detail { font-size: 9px; }
+  .flight-management-page .management-flight-table th, .airport-management-page .airport-directory-table td, .runway-management-page .runway-movements-panel td { font-size: 9px; }
+  .airport-management-page .airport-detail-tabs button { font-size: 0; }
+  .flight-management-page .flight-page-title h1, .airport-management-page .airport-page-title h1, .runway-management-page .runway-page-title h1 { font-size: 22px; }
+}
+@media (max-width: 1450px) {
+  .schedule-management-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .schedule-filter-bar { flex-wrap: wrap; }
+  .schedule-search { flex-basis: 200px; }
+}
+@media (max-width: 1050px) {
+  .schedule-content-grid { grid-template-columns: minmax(0, 1fr); }
+  .schedule-flight-detail { min-height: 500px; }
+}
+@media (max-width: 700px) {
+  .schedule-management-page { gap: 8px; padding: 9px; }
+  .schedule-page-title { align-items: flex-start; flex-direction: column; }
+  .schedule-page-actions { width: 100%; flex-wrap: wrap; }
+  .schedule-page-actions nav { width: 100%; }
+  .schedule-page-actions nav button { flex: 1; padding-inline: 5px; font-size: 7px; }
+  .schedule-action { flex: 1; }
+  .schedule-management-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .schedule-stat-card { min-height: 59px; gap: 6px; padding: 6px; }
+  .schedule-stat-icon { width: 33px; height: 33px; flex-basis: 33px; }
+  .schedule-stat-card strong { font-size: 15px; }
+  .schedule-filter-bar > *, .schedule-filter-select { flex: 1 1 calc(50% - 7px); }
+  .schedule-filter-bar .schedule-search { flex-basis: 100%; }
+  .schedule-filter-bar > select { flex: 1 1 calc(50% - 7px); }
+  .schedule-date-control { justify-content: space-between; }
+  .schedule-legend { display: none; }
+  .schedule-table-card > header { align-items: flex-start; flex-direction: column; padding: 7px; }
+  .schedule-table-card > header nav { width: 100%; justify-content: space-between; }
+  .schedule-week-grid { min-width: 680px; }
+  .schedule-week-card { overflow-x: auto; }
+  .schedule-timeline-card > footer { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 1450px) {
+  .runway-management-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .runway-page-actions { gap: 4px; }
+  .runway-action { padding-inline: 7px; }
+  .runway-details-grid { grid-template-columns: minmax(255px, 30%) minmax(0, 1.35fr) minmax(205px, .8fr); }
+  .runway-utilization-content { flex-direction: column; gap: 8px; }
+  .runway-donut { width: 95px; }
+  .runway-utilization-legend { width: 100%; gap: 5px; }
+}
+@media (max-width: 1050px) {
+  .runway-scene-grid { grid-template-columns: minmax(260px, 33%) minmax(0, 1fr); }
+  .runway-details-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .runway-utilization-panel { grid-column: span 2; min-height: 170px; }
+  .runway-utilization-content { flex-direction: row; }
+  .runway-donut { width: 130px; }
+  .runway-utilization-legend { width: auto; }
+}
+@media (max-width: 700px) {
+  .runway-management-page { gap: 8px; padding: 9px; }
+  .runway-page-title { align-items: flex-start; flex-direction: column; }
+  .runway-page-actions { width: 100%; flex-wrap: wrap; }
+  .runway-page-actions select { max-width: none; flex: 1 1 100%; }
+  .runway-action { flex: 1; }
+  .runway-management-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .runway-management-stat { min-height: 60px; gap: 6px; padding: 6px; }
+  .runway-stat-icon { width: 34px; height: 34px; flex-basis: 34px; }
+  .runway-stat-copy strong { font-size: 15px; }
+  .runway-scene-grid { height: auto; flex-basis: auto; grid-template-columns: minmax(0, 1fr); }
+  .runway-list-panel { min-height: 190px; }
+  .runway-scene-panel { height: 240px; }
+  .runway-details-grid { grid-template-columns: minmax(0, 1fr); }
+  .runway-details-panel { min-height: 390px; }
+  .runway-operations-column { min-height: 380px; }
+  .runway-utilization-panel { grid-column: auto; min-height: 200px; }
+  .runway-utilization-content { flex-direction: row; }
+  .runway-movements-panel > header { align-items: flex-start; flex-direction: column; padding: 7px 9px; }
+  .runway-movements-scroll { overflow-x: auto; }
+}
+@media (max-width: 1450px) {
+  .airport-management-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .airport-management-grid { grid-template-columns: minmax(270px, 34%) minmax(0, 1fr); }
+  .airport-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .airport-info-panel { grid-row: span 2; }
+}
+@media (max-width: 1050px) {
+  .airport-management-grid { grid-template-columns: minmax(0, 1fr); }
+  .airport-directory-card { min-height: 390px; }
+  .airport-detail-card { min-height: 700px; }
+  .airport-overview-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .airport-info-panel { grid-row: auto; }
+}
+@media (max-width: 700px) {
+  .airport-management-page { gap: 9px; padding: 9px; }
+  .airport-page-title { align-items: flex-start; flex-direction: column; }
+  .airport-page-actions { width: 100%; }
+  .airport-action { flex: 1; padding-inline: 7px; }
+  .airport-management-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .airport-management-stat { min-height: 62px; gap: 7px; padding: 7px; }
+  .airport-stat-icon { width: 35px; height: 35px; flex-basis: 35px; }
+  .airport-stat-copy strong { font-size: 16px; }
+  .airport-management-grid { gap: 8px; }
+  .airport-detail-header { gap: 6px; padding-inline: 7px; }
+  .airport-detail-title h2 { font-size: 11px; }
+  .airport-detail-title p { font-size: 8px; }
+  .airport-detail-tabs { gap: 3px; padding-inline: 5px; }
+  .airport-detail-tabs button { gap: 3px; padding-inline: 3px; font-size: 0; }
+  .airport-detail-tabs button svg { width: 15px; height: 15px; }
+  .airport-preview { height: 200px; flex-basis: 200px; }
+  .airport-overview-grid { grid-template-columns: minmax(0, 1fr); }
+  .airport-overview-bottom { grid-template-columns: minmax(0, 1fr); }
+  .airport-directory-filters { flex-wrap: wrap; }
+  .airport-search { flex-basis: 100%; }
+  .airport-directory-filters select { flex: 1; max-width: none; }
+  .airport-terminal-grid, .airport-infrastructure-grid { grid-template-columns: minmax(0, 1fr); }
+  .airport-runway-current { display: none; }
+  .airport-directory-footer { flex-wrap: wrap; }
+}
+
+@media (max-width: 1450px) {
+  .flight-management-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .flight-filter-bar { flex-wrap: wrap; }
+  .flight-search { flex-basis: 240px; }
+}
+@media (max-width: 1100px) {
+  .flight-management-grid { grid-template-columns: minmax(0, 1fr); }
+  .flight-table-card { min-height: 390px; }
+  .flight-management-detail { min-height: 430px; }
+}
+@media (max-width: 700px) {
+  .flight-management-page { gap: 9px; padding: 10px; }
+  .flight-page-title { align-items: flex-start; flex-direction: column; }
+  .flight-page-actions { width: 100%; }
+  .flight-action { flex: 1; padding-inline: 8px; }
+  .flight-management-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .flight-management-stat { min-height: 68px; gap: 7px; padding: 8px; }
+  .flight-stat-icon { width: 36px; height: 36px; flex-basis: 36px; }
+  .flight-stat-copy strong { font-size: 17px; }
+  .flight-filter-bar > * { flex: 1 1 calc(50% - 7px); }
+  .flight-filter-bar .flight-search { flex-basis: 100%; }
+  .flight-filter-bar select, .flight-date-filter, .flight-reset { flex-basis: calc(50% - 7px); }
+  .flight-table-footer { flex-wrap: wrap; }
+  .flight-table-footer > span { flex-basis: 100%; }
+}
+
